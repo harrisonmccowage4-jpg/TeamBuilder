@@ -695,6 +695,22 @@
         </div>
       </div>
 
+      <!-- Compare Up to 6 Concepts Simultaneously -->
+      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Compare Concepts Simultaneously (<span id="spd-multi-count">0</span>/6)</span>
+            <span class="text-[11px] text-slate-400 hidden sm:inline">Click any chip to focus its reference lines on the graph</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-spd-add-multi" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">+ Add Selected</button>
+            <button id="btn-spd-load-team" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 text-xs font-semibold transition">Load Active Team</button>
+            <button id="btn-spd-clear-multi" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-300 text-xs font-medium transition">Clear</button>
+          </div>
+        </div>
+        <div id="spd-multi-chips" class="flex flex-wrap gap-2"></div>
+      </div>
+
       <!-- Speed Range Visual Graph -->
       <div id="speed-range-graph" class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-2"></div>
 
@@ -4285,6 +4301,24 @@
       myTw: false, myScarf: false, myMinus1: false,
       oppTw: false, oppScarf: false, oppMinus1: false
     };
+    let spdMultiIds = [];
+
+    function getConceptCurrentSpeed(c, myMod) {
+      if (!c) return null;
+      const activeId = resolveActiveFormId(c, 'spd');
+      const meta = META_BASE_STATS[activeId];
+      if (!meta || !meta.spe) return null;
+      const sp = parseConceptSP(c.stats || '');
+      const st = c.stats || '';
+      const natStr = c.nature || '';
+      const speNat = (/Timid|Jolly|Hasty|Naive/i.test(natStr) || /\d+\+\s*Spe/i.test(st)) ? 1.1 : (/Brave|Quiet|Relaxed|Sassy/i.test(natStr) ? 0.9 : 1.0);
+      return {
+        concept: c,
+        mon: POKEMON_MAP[activeId],
+        speed: calcSpeed50(meta.spe, sp.spe, speNat, false, myMod),
+        baseSpe: meta.spe
+      };
+    }
 
     function calcSpeed50(base, spInput, natMult, zeroIv = false, mod = { tw: false, scarf: false, minus1: false }) {
       const iv = zeroIv ? 0 : 31;
@@ -4347,7 +4381,31 @@
     }
 
 
-    function renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial) {
+    
+    function renderSpdMultiChips(multiEntries, activeCid) {
+      const cnt = document.getElementById('spd-multi-count');
+      const wrap = document.getElementById('spd-multi-chips');
+      if (!cnt || !wrap) return;
+      cnt.textContent = spdMultiIds.length;
+      if (!multiEntries.length) {
+        wrap.innerHTML = `<span class="text-xs text-slate-500 italic">No extra concepts pinned — click "+ Add Selected" or "Load Active Team" to compare up to 6 on the graph.</span>`;
+        return;
+      }
+      wrap.innerHTML = multiEntries.map(e => {
+        const active = e.concept.id === activeCid;
+        return `
+        <div class="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-full border text-xs transition ${active ? 'bg-cyan-500/20 border-cyan-400 text-white' : 'bg-surface-800 border-slate-700 text-slate-200 hover:border-slate-500'}">
+          <button type="button" data-focus-spd-cid="${e.concept.id}" class="inline-flex items-center gap-1.5 text-left">
+            ${e.mon ? getPokemonSpriteHTML(e.mon, 'w-5 h-5') : ''}
+            <span class="font-semibold truncate max-w-[140px]">${escapeHtml(e.mon ? e.mon.name : e.concept.title)}</span>
+            <span class="text-[11px] font-extrabold text-cyan-300">${e.speed}</span>
+          </button>
+          <button type="button" data-rm-spd-cid="${e.concept.id}" class="text-slate-400 hover:text-rose-400 font-bold ml-0.5">&times;</button>
+        </div>`;
+      }).join('');
+    }
+
+    function renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial, multiEntries = []) {
       const graphEl = document.getElementById('speed-range-graph');
       if (!graphEl) return;
       const inRange = groupedRows.filter(r =>
@@ -4438,6 +4496,15 @@
               <div style="left: ${myPct.toFixed(2)}%;" class="absolute top-0 bottom-4 w-0.5 bg-cyan-400 z-20 pointer-events-none">
                 <div class="absolute top-2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold whitespace-nowrap shadow">You: ${myCurrent}</div>
               </div>
+              ${multiEntries.filter(e => !e.isActive && e.speed >= myMin && e.speed <= myMax).map((e, idx) => {
+                const p = toPct(e.speed);
+                return `<div style="left: ${p.toFixed(2)}%; bottom: ${22 + (idx % 3) * 24}px;" title="${escapeHtml(e.concept.title)} (${e.speed} Spe)" class="absolute -translate-x-1/2 z-20 pointer-events-none">
+                  <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/25 border-2 border-emerald-400 shadow-lg backdrop-blur-sm">
+                    ${e.mon ? getPokemonSpriteHTML(e.mon, 'w-5 h-5') : ''}
+                    <span class="text-[9px] font-extrabold text-emerald-200">${e.speed}</span>
+                  </div>
+                </div>`;
+              }).join('')}
               ${nodesHtml || `<div class="h-full flex items-center justify-center text-xs text-slate-500">No Max +Spe or Max Neutral tiers inside ${myMin}–${myMax}</div>`}
             </div>
           </div>
@@ -4526,7 +4593,17 @@
 
       const myMinNeutral = calcSpeed50(myBase, 0, 1.0, false, myMod);
       const myMaxNeutral = calcSpeed50(myBase, 32, 1.0, false, myMod);
-      renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMax);
+      const activeCid = document.getElementById('spd-concept-select').value;
+      const multiEntries = spdMultiIds.map(id => {
+        if (id === activeCid) {
+          const c = concepts.find(x => x.id === id);
+          return c ? { concept: c, mon: POKEMON_MAP[resolveActiveFormId(c, 'spd')], speed: myCurrent, isActive: true } : null;
+        }
+        const info = getConceptCurrentSpeed(concepts.find(x => x.id === id), myMod);
+        return info ? { ...info, isActive: false } : null;
+      }).filter(Boolean);
+      renderSpdMultiChips(multiEntries, activeCid);
+      renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMax, multiEntries);
       const listEl = document.getElementById('speed-tiers-list');
       if (!groupedRows.length) {
         listEl.innerHTML = `<div class="bg-surface-900 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-400">No benchmarks fall inside this Speed range (try checking "Show outside my range too").</div>`;
@@ -5369,6 +5446,40 @@
         .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('off')));
       ['spd-sp-hp','spd-sp-atk','spd-sp-def','spd-sp-spa','spd-sp-spd','spd-sp','spd-nature']
         .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('spd')));
+
+
+      // Speed Tiers Multi-Compare (up to 6)
+      document.getElementById('btn-spd-add-multi').addEventListener('click', () => {
+        const cid = document.getElementById('spd-concept-select').value;
+        if (!cid) return;
+        if (spdMultiIds.includes(cid)) { showToast('Already in comparison'); return; }
+        if (spdMultiIds.length >= 6) { showToast('Max 6 entries can be compared'); return; }
+        spdMultiIds.push(cid);
+        renderSpeedTiers();
+      });
+      document.getElementById('btn-spd-load-team').addEventListener('click', () => {
+        const team = teams.find(t => t.id === activeTeamId) || teams[0];
+        if (!team) { showToast('No team available'); return; }
+        const ids = team.slots.filter(Boolean).map(s => s.conceptId).slice(0, 6);
+        if (!ids.length) { showToast('Active team has no slots filled'); return; }
+        spdMultiIds = ids;
+        selectSharedCalcConcept(ids[0]);
+        renderSpeedTiers();
+        showToast(`Loaded ${ids.length} Pokémon from ${team.name}`);
+      });
+      document.getElementById('btn-spd-clear-multi').addEventListener('click', () => {
+        spdMultiIds = [];
+        renderSpeedTiers();
+      });
+      document.getElementById('spd-multi-chips').addEventListener('click', e => {
+        const fBtn = e.target.closest('button[data-focus-spd-cid]');
+        if (fBtn) { selectSharedCalcConcept(fBtn.dataset.focusSpdCid); return; }
+        const rBtn = e.target.closest('button[data-rm-spd-cid]');
+        if (rBtn) {
+          spdMultiIds = spdMultiIds.filter(id => id !== rBtn.dataset.rmSpdCid);
+          renderSpeedTiers();
+        }
+      });
 
     });
   </script>
