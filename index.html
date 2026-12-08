@@ -690,8 +690,22 @@
               <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="spd-inc-minus1" type="checkbox" checked class="accent-emerald-400" /><span>-1 Speed (2/3x)</span></label>
             </div>
             <input id="spd-search" type="text" placeholder="Filter Pokémon..." class="w-full px-2.5 py-1.5 rounded-lg bg-surface-900 border border-slate-700 text-xs text-white" />
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer"><input id="spd-show-all" type="checkbox" class="accent-cyan-400" /><span>Show outside my range too</span></label>
+            <div class="flex items-center justify-between gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer"><input id="spd-show-all" type="checkbox" class="accent-cyan-400" /><span>Show outside range</span></label>
+              <button id="btn-spd-species-toggle" type="button" class="px-2 py-1 rounded-lg bg-surface-900 hover:bg-surface-700 border border-cyan-500/40 text-[10px] font-semibold text-cyan-300 transition">Species (<span id="spd-species-count">0</span>) ▾</button>
+            </div>
           </div>
+        </div>
+        <!-- Collapsible Species Checklist for Speed Tiers -->
+        <div id="spd-species-panel" class="hidden pt-3 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">Include Metagame Pokémon in Speed Tiers &amp; Graph:</span>
+            <div class="flex gap-2">
+              <button id="btn-spd-species-all" type="button" class="text-cyan-300 hover:underline text-[11px]">Select All</button>
+              <button id="btn-spd-species-none" type="button" class="text-slate-400 hover:underline text-[11px]">Clear</button>
+            </div>
+          </div>
+          <div id="spd-species-checks" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto"></div>
         </div>
       </div>
 
@@ -1854,11 +1868,12 @@
     const expandedAttackSpeciesIds = new Set();
     const excludedDefSpecies = new Set();
     const excludedOffDefIds = new Set();
+    const excludedSpdSpecies = new Set();
     const pinnedCalcDocs = new Map(); // key -> { section: 'def'|'off'|'spd', text: string }
 
     function updateCalcDocBadge() {
       const el = document.getElementById('calc-doc-count');
-      if (el) el.textContent = pinnedCalcDocs.size;
+      if (el) el.textContent = pinnedCalcDocs.size + (includeSpeedGraphInDoc ? 1 : 0);
     }
 
     function formatKoSuffix(minPct, maxPct, crit = false) {
@@ -1908,7 +1923,7 @@
     function renderCalcDocVisual() {
       const wrap = document.getElementById('calc-doc-visual');
       if (!wrap) return;
-      if (pinnedCalcDocs.size === 0) {
+      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) {
         wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No calcs checked yet. Tick the checkbox on any calc in <strong>Damage Calc DB</strong>, <strong>Offensive Calc</strong>, or <strong>Speed Tiers</strong>.</div>`;
         return;
       }
@@ -1940,11 +1955,18 @@
             <div class="space-y-2.5">${spBlocks.join('')}</div>
           </div>`);
       });
-      wrap.innerHTML = blocks.join('');
+      let graphHtml = '';
+      if (includeSpeedGraphInDoc) {
+        const g = document.getElementById('speed-range-graph');
+        if (g && g.innerHTML) {
+          graphHtml = `<div class="bg-surface-900/50 border border-cyan-500/40 rounded-2xl p-3">${g.innerHTML.replace(/id="btn-pin-spd-graph"[^>]*>.*?<\/button>/, '')}</div>`;
+        }
+      }
+      wrap.innerHTML = blocks.join('') + graphHtml;
     }
 
     function downloadCalcDocPNG() {
-      if (pinnedCalcDocs.size === 0) { showToast('Check at least one calc first'); return; }
+      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) { showToast('Check at least one calc or include the Speed Graph first'); return; }
       const byConcept = getGroupedCalcDoc();
       const width = 1040;
       const pad = 36;
@@ -1985,7 +2007,8 @@
         y += 14;
       });
 
-      const height = Math.max(240, y + 28);
+      const graphHeight = (includeSpeedGraphInDoc && lastSpeedGraphSnapshot) ? 210 : 0;
+      const height = Math.max(240, y + graphHeight + 28);
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -2030,6 +2053,59 @@
           });
         }
       });
+
+      if (includeSpeedGraphInDoc && lastSpeedGraphSnapshot) {
+        const snap = lastSpeedGraphSnapshot;
+        const gy = y + 6;
+        const gw = width - pad * 2;
+        const gh = 180;
+        ctx.fillStyle = '#0f1624';
+        ctx.fillRect(pad, gy, gw, gh);
+        ctx.strokeStyle = '#334155';
+        ctx.strokeRect(pad, gy, gw, gh);
+
+        ctx.fillStyle = '#22d3ee';
+        ctx.font = 'bold 13px Inter, system-ui, sans-serif';
+        ctx.fillText(`Speed Range Map (${snap.gMin} - ${snap.gMax})`, pad + 12, gy + 22);
+
+        const axL = pad + 30, axR = pad + gw - 30, axW = axR - axL, axY = gy + gh - 24;
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(axL, axY, axW, 2);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '11px Inter, system-ui, sans-serif';
+        ctx.fillText(String(snap.gMin), axL - 8, axY + 15);
+        ctx.fillText(String(snap.gMax), axR - 14, axY + 15);
+
+        const spSpan = Math.max(1, snap.gMax - snap.gMin);
+        const gx = v => axL + ((v - snap.gMin) / spSpan) * axW;
+
+        const drawVLine = (v, color, lbl, yOff) => {
+          const x = gx(v);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(x, gy + 32); ctx.lineTo(x, axY); ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = color;
+          ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+          ctx.fillText(lbl, Math.max(axL, Math.min(axR - 60, x - 20)), gy + yOff);
+        };
+        drawVLine(snap.myMinNeutral, '#34d399', '0N:' + snap.myMinNeutral, 42);
+        drawVLine(snap.myCurrent, '#22d3ee', 'You:' + snap.myCurrent, 56);
+        drawVLine(snap.myMaxNeutral, '#38bdf8', 'MaxN:' + snap.myMaxNeutral, 42);
+        drawVLine(snap.myMaxBeneficial, '#e879f9', 'Max+:' + snap.myMaxBeneficial, 56);
+
+        snap.nodes.forEach((n, idx) => {
+          const x = gx(n.oppSpd);
+          const ny = gy + 78 + (idx % 4) * 20;
+          ctx.fillStyle = n.isPlus ? '#e879f9' : '#38bdf8';
+          ctx.beginPath(); ctx.arc(x, ny, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '10px Inter, system-ui, sans-serif';
+          const shortName = (n.mons[0]?.name || '').slice(0, 8);
+          ctx.fillText(`${shortName} ${n.oppSpd}`, Math.max(axL, Math.min(axR - 65, x - 18)), ny - 6);
+        });
+      }
 
       const url = canvas.toDataURL('image/png');
       const a = document.createElement('a');
@@ -4405,16 +4481,29 @@
       }).join('');
     }
 
+    let includeSpeedGraphInDoc = false;
+    let lastSpeedGraphSnapshot = null;
+
     function renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial, multiEntries = []) {
       const graphEl = document.getElementById('speed-range-graph');
       if (!graphEl) return;
+
+      // Force range to include all concept lines (active + compared + pre/post Mega)
+      let gMin = Math.min(myMin, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial);
+      let gMax = Math.max(myMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial);
+      multiEntries.forEach(e => {
+        if (e.speed != null) { gMin = Math.min(gMin, e.speed); gMax = Math.max(gMax, e.speed); }
+        if (e.preInfo?.speed != null) { gMin = Math.min(gMin, e.preInfo.speed); gMax = Math.max(gMax, e.preInfo.speed); }
+        if (e.postInfo?.speed != null) { gMin = Math.min(gMin, e.postInfo.speed); gMax = Math.max(gMax, e.postInfo.speed); }
+      });
+
       const inRange = groupedRows.filter(r =>
-        r.oppSpd >= myMin &&
-        r.oppSpd <= myMax &&
+        r.oppSpd >= gMin &&
+        r.oppSpd <= gMax &&
         (r.tag === '32 SP +Spe' || r.tag === '32 SP Neutral')
       );
-      const span = Math.max(1, myMax - myMin);
-      const toPct = v => Math.max(0, Math.min(100, ((v - myMin) / span) * 100));
+      const span = Math.max(1, gMax - gMin);
+      const toPct = v => Math.max(0, Math.min(100, ((v - gMin) / span) * 100));
       const myPct = toPct(myCurrent);
       const minNeutPct = toPct(myMinNeutral);
       const neutPct = toPct(myMaxNeutral);
@@ -4436,7 +4525,7 @@
       // Stagger across 7 rows when nodes are close horizontally (< 7% apart)
       let prevPct = -99, rowIdx = 0;
       const positioned = nodes.map(n => {
-        const pct = ((n.oppSpd - myMin) / span) * 100;
+        const pct = ((n.oppSpd - gMin) / span) * 100;
         if (pct - prevPct < 7) rowIdx = (rowIdx + 1) % 7;
         else rowIdx = 0;
         prevPct = pct;
@@ -4464,7 +4553,10 @@
 
       graphEl.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Speed Range Map (${myMin} – ${myMax})</span>
+          <div class="flex items-center gap-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Speed Range Map (${gMin} – ${gMax})</span>
+            <button id="btn-pin-spd-graph" type="button" class="px-2.5 py-0.5 rounded-lg text-[10px] font-bold border transition ${includeSpeedGraphInDoc ? 'bg-amber-500/25 border-amber-400 text-amber-200' : 'bg-surface-800 border-slate-700 text-slate-300 hover:text-white'}">${includeSpeedGraphInDoc ? '✓ Graph in Calc Doc' : '+ Include Graph in Calc Doc'}</button>
+          </div>
           <div class="flex flex-wrap items-center gap-3 text-[10px] text-slate-400">
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-fuchsia-400 bg-fuchsia-500/25"></span>Opp Max +Spe</span>
             <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-sky-400 bg-sky-500/25"></span>Opp Max Neutral</span>
@@ -4477,8 +4569,8 @@
         <div class="overflow-x-auto pb-1">
           <div class="relative min-w-[600px] h-72 bg-surface-800/50 border border-slate-800 rounded-xl px-8">
             <div class="absolute left-8 right-8 bottom-5 h-0.5 bg-slate-700"></div>
-            <div class="absolute left-8 bottom-1 text-[10px] font-bold text-slate-400">${myMin}</div>
-            <div class="absolute right-8 bottom-1 text-[10px] font-bold text-slate-400">${myMax}</div>
+            <div class="absolute left-8 bottom-1 text-[10px] font-bold text-slate-400">${gMin}</div>
+            <div class="absolute right-8 bottom-1 text-[10px] font-bold text-slate-400">${gMax}</div>
             <div class="relative w-full h-full">
               <!-- 0 SP Neutral Line -->
               <div style="left: ${minNeutPct.toFixed(2)}%;" class="absolute top-3 bottom-5 border-l-2 border-dashed border-emerald-400/75 z-10 pointer-events-none">
@@ -4518,7 +4610,7 @@
                 // Deduplicate identical (mon.id, speed)
                 const seen = new Set();
                 return dottedNodes.filter(dn => {
-                  if (dn.speed < myMin || dn.speed > myMax) return false;
+                  if (dn.speed < gMin || dn.speed > gMax) return false;
                   const k = (dn.mon?.id || '') + '_' + dn.speed;
                   if (seen.has(k)) return false;
                   seen.add(k);
@@ -4536,11 +4628,32 @@
                   </div>`;
                 }).join('');
               })()}
-              ${nodesHtml || `<div class="h-full flex items-center justify-center text-xs text-slate-500">No Max +Spe or Max Neutral tiers inside ${myMin}–${myMax}</div>`}
+              ${nodesHtml || `<div class="h-full flex items-center justify-center text-xs text-slate-500">No Max +Spe or Max Neutral tiers inside ${gMin}–${gMax}</div>`}
             </div>
           </div>
         </div>
       `;
+      lastSpeedGraphSnapshot = {
+        gMin, gMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial,
+        nodes: positioned,
+        multiEntries: multiEntries.map(e => ({
+          title: e.concept.title,
+          name: e.mon?.name || e.concept.title,
+          speed: e.speed,
+          isActive: e.isActive,
+          preSpeed: e.preInfo?.speed ?? null,
+          postSpeed: e.postInfo?.speed ?? null
+        }))
+      };
+      const pinBtn = document.getElementById('btn-pin-spd-graph');
+      if (pinBtn) {
+        pinBtn.addEventListener('click', () => {
+          includeSpeedGraphInDoc = !includeSpeedGraphInDoc;
+          updateCalcDocBadge();
+          renderSpeedTiers();
+          showToast(includeSpeedGraphInDoc ? 'Speed Graph included in Calc Doc' : 'Removed Speed Graph from Calc Doc');
+        });
+      }
     }
 
     function renderSpeedTiers() {
@@ -4571,8 +4684,19 @@
       const showAll = document.getElementById('spd-show-all').checked;
 
       const rows = [];
+      const allSpdSpecies = Object.entries(META_BASE_STATS)
+        .filter(([monId, meta]) => meta.spe && POKEMON_MAP[monId])
+        .sort((a, b) => POKEMON_MAP[a[0]].name.localeCompare(POKEMON_MAP[b[0]].name));
+      const incSpdCount = allSpdSpecies.filter(([id]) => !excludedSpdSpecies.has(id)).length;
+      document.getElementById('spd-species-count').textContent = `${incSpdCount}/${allSpdSpecies.length}`;
+      document.getElementById('spd-species-checks').innerHTML = allSpdSpecies.map(([id]) => {
+        const name = POKEMON_MAP[id].name;
+        const checked = !excludedSpdSpecies.has(id);
+        return `<label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer truncate"><input type="checkbox" data-spd-sp-chk="${id}" ${checked ? 'checked' : ''} class="accent-cyan-400 shrink-0" /><span class="truncate">${escapeHtml(name)}</span></label>`;
+      }).join('');
+
       Object.entries(META_BASE_STATS).forEach(([monId, meta]) => {
-        if (!meta.spe) return;
+        if (!meta.spe || excludedSpdSpecies.has(monId)) return;
         const mon = POKEMON_MAP[monId];
         if (!mon) return;
         if (q && !mon.name.toLowerCase().includes(q)) return;
@@ -5470,6 +5594,7 @@
       document.getElementById('btn-close-calc-doc').addEventListener('click', () => document.getElementById('modal-calc-doc').classList.add('hidden'));
       document.getElementById('btn-clear-calc-doc').addEventListener('click', () => {
         pinnedCalcDocs.clear();
+        includeSpeedGraphInDoc = false;
         updateCalcDocBadge();
         document.getElementById('calc-doc-preview').value = buildCalcDocText();
         renderCalcDb();
@@ -5527,6 +5652,21 @@
           spdMultiIds = spdMultiIds.filter(id => id !== rBtn.dataset.rmSpdCid);
           renderSpeedTiers();
         }
+      });
+
+
+      document.getElementById('btn-spd-species-toggle').addEventListener('click', () => document.getElementById('spd-species-panel').classList.toggle('hidden'));
+      document.getElementById('spd-species-checks').addEventListener('change', e => {
+        const chk = e.target.closest('input[data-spd-sp-chk]');
+        if (!chk) return;
+        if (chk.checked) excludedSpdSpecies.delete(chk.dataset.spdSpChk);
+        else excludedSpdSpecies.add(chk.dataset.spdSpChk);
+        renderSpeedTiers();
+      });
+      document.getElementById('btn-spd-species-all').addEventListener('click', () => { excludedSpdSpecies.clear(); renderSpeedTiers(); });
+      document.getElementById('btn-spd-species-none').addEventListener('click', () => {
+        Object.keys(META_BASE_STATS).forEach(id => { if (META_BASE_STATS[id].spe) excludedSpdSpecies.add(id); });
+        renderSpeedTiers();
       });
 
     });
