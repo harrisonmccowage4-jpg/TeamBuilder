@@ -162,9 +162,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Defender Concept Selector & Base Stats (5 cols) -->
           <div class="lg:col-span-5 bg-surface-800/60 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Defender (From Your Concepts)</span>
-              <div id="def-concept-sprite" class="flex items-center gap-1.5"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Defender (Concepts)</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-def-mega-toggle" type="button" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border transition">Mega: ON</button>
+                <div id="def-concept-sprite" class="flex items-center gap-1.5"></div>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <select id="calc-concept-scope" class="sm:col-span-5 px-2.5 py-2 rounded-lg bg-surface-900 border border-slate-700 text-xs text-cyan-300 font-medium focus:outline-none focus:border-cyan-400"></select>
@@ -487,9 +490,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Attacker Concept & Item/Ability (5 cols) -->
           <div class="lg:col-span-5 bg-surface-800/60 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Attacker (From Your Concepts)</span>
-              <div id="off-concept-sprite" class="flex items-center gap-1.5"></div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-rose-400">Attacker (Concepts)</span>
+              <div class="flex items-center gap-2">
+                <button id="btn-off-mega-toggle" type="button" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border transition">Mega: ON</button>
+                <div id="off-concept-sprite" class="flex items-center gap-1.5"></div>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <select id="off-concept-scope" class="sm:col-span-5 px-2.5 py-2 rounded-lg bg-surface-900 border border-slate-700 text-xs text-cyan-300 font-medium focus:outline-none focus:border-cyan-400"></select>
@@ -586,9 +592,12 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <!-- Concept & Base Speed (5 cols) -->
           <div class="lg:col-span-5 bg-surface-800/60 border border-slate-700/80 rounded-xl p-3.5 space-y-3">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Selected Concept</span>
-              <div id="spd-concept-sprite" class="flex items-center gap-1.5"></div>
+              <div class="flex items-center gap-2">
+                <button id="btn-spd-mega-toggle" type="button" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold border transition">Mega: ON</button>
+                <div id="spd-concept-sprite" class="flex items-center gap-1.5"></div>
+              </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
               <select id="spd-concept-scope" class="sm:col-span-5 px-2.5 py-2 rounded-lg bg-surface-900 border border-slate-700 text-xs text-cyan-300 font-medium"></select>
@@ -657,6 +666,9 @@
           </div>
         </div>
       </div>
+
+      <!-- Speed Range Visual Graph -->
+      <div id="speed-range-graph" class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-2"></div>
 
       <!-- Speed Tiers List -->
       <div id="speed-tiers-list" class="space-y-2"></div>
@@ -2521,7 +2533,14 @@
       'basculegion-f': { hp: 120, atk: 92, def: 65, spa: 100, spd: 75, spe: 78, types: ['Water', 'Ghost'] },
       'froslass-mega': { hp: 70, atk: 80, def: 70, spa: 140, spd: 100, spe: 120, types: ['Ice', 'Ghost'] },
       'raichu-megay': { hp: 60, atk: 100, def: 55, spa: 160, spd: 80, spe: 130, types: ['Electric', 'None'] },
-      'regidrago': { hp: 200, atk: 100, def: 50, spa: 100, spd: 50, spe: 80, types: ['Dragon', 'None'] }
+      'regidrago': { hp: 200, atk: 100, def: 50, spa: 100, spd: 50, spe: 80, types: ['Dragon', 'None'] },
+      'salamence': { hp: 95, atk: 135, def: 80, spa: 110, spd: 80, spe: 100, types: ['Dragon', 'Flying'] },
+      'froslass': { hp: 70, atk: 80, def: 70, spa: 80, spd: 70, spe: 110, types: ['Ice', 'Ghost'] },
+      'raichu': { hp: 60, atk: 90, def: 55, spa: 90, spd: 80, spe: 110, types: ['Electric', 'None'] },
+      'charizard': { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100, types: ['Fire', 'Flying'] },
+      'lucario': { hp: 70, atk: 110, def: 70, spa: 115, spd: 70, spe: 90, types: ['Fighting', 'Steel'] },
+      'gardevoir': { hp: 68, atk: 65, def: 65, spa: 125, spd: 115, spe: 80, types: ['Psychic', 'Fairy'] },
+      'baxcalibur': { hp: 115, atk: 145, def: 92, spa: 75, spd: 86, spe: 87, types: ['Dragon', 'Ice'] }
     };
 
     const DEFAULT_ATTACKS = [
@@ -2745,12 +2764,55 @@
       document.getElementById('add-atk-base').value = cat === 'Physical' ? s.atk : s.spa;
     }
 
+
+    const megaToggleState = { def: true, off: true, spd: true };
+
+    function getMegaPair(concept) {
+      if (!concept || !concept.pokemonId) return { hasMega: false, baseId: concept?.pokemonId || '', megaId: '' };
+      const pid = concept.pokemonId;
+      if (/-mega[xyz]?$/.test(pid)) {
+        const baseId = pid.replace(/-mega[xyz]?$/, '');
+        return { hasMega: Boolean(POKEMON_MAP[baseId]), baseId, megaId: pid };
+      }
+      // Check if item is a Mega Stone or if <pid>-mega exists
+      const cand = POKEMON_MAP[pid + '-mega'] ? pid + '-mega' : (POKEMON_MAP[pid + '-megay'] ? pid + '-megay' : (POKEMON_MAP[pid + '-megax'] ? pid + '-megax' : ''));
+      const item = ITEM_MAP[concept.itemId];
+      if (cand && (item?.category === 'Mega Stone' || POKEMON_MAP[cand])) {
+        return { hasMega: true, baseId: pid, megaId: cand };
+      }
+      return { hasMega: false, baseId: pid, megaId: '' };
+    }
+
+    function resolveActiveFormId(concept, tabKey) {
+      const pair = getMegaPair(concept);
+      if (!pair.hasMega) return concept?.pokemonId || '';
+      return megaToggleState[tabKey] ? pair.megaId : pair.baseId;
+    }
+
+    function updateMegaToggleBtn(btnId, concept, tabKey) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const pair = getMegaPair(concept);
+      if (!pair.hasMega) {
+        btn.classList.add('hidden');
+        return;
+      }
+      btn.classList.remove('hidden');
+      const isOn = megaToggleState[tabKey];
+      btn.textContent = isOn ? 'Mega Evolved: ON' : 'Mega Evolved: OFF';
+      btn.className = isOn
+        ? 'px-2 py-0.5 rounded-full text-[10px] font-bold border bg-fuchsia-500/25 border-fuchsia-400 text-fuchsia-200 transition'
+        : 'px-2 py-0.5 rounded-full text-[10px] font-bold border bg-surface-900 border-slate-600 text-slate-300 hover:text-white transition';
+    }
+
     function applySelectedConceptToDefender() {
       const cid = document.getElementById('calc-concept-select').value;
       const c = concepts.find(x => x.id === cid);
       const spriteWrap = document.getElementById('def-concept-sprite');
       if (!c) { spriteWrap.innerHTML = ''; return; }
-      const mon = POKEMON_MAP[c.pokemonId];
+      updateMegaToggleBtn('btn-def-mega-toggle', c, 'def');
+      const activeId = resolveActiveFormId(c, 'def');
+      const mon = POKEMON_MAP[activeId];
       spriteWrap.innerHTML = mon ? `${getPokemonSpriteHTML(mon, 'w-7 h-7')}<span class="text-xs font-semibold text-white">${mon.name}</span>` : '';
 
       const setDefStats = (meta) => {
@@ -2761,10 +2823,10 @@
         document.getElementById('def-type-1').value = meta.types[0];
         document.getElementById('def-type-2').value = meta.types[1] || 'None';
       };
-      if (META_BASE_STATS[c.pokemonId]) {
-        setDefStats(META_BASE_STATS[c.pokemonId]);
-      } else if (c.pokemonId) {
-        ensurePokemonStats(c.pokemonId).then(meta => {
+      if (META_BASE_STATS[activeId]) {
+        setDefStats(META_BASE_STATS[activeId]);
+      } else if (activeId) {
+        ensurePokemonStats(activeId).then(meta => {
           if (meta && document.getElementById('calc-concept-select').value === c.id) {
             setDefStats(meta);
             renderCalcDb();
@@ -3490,7 +3552,9 @@
       const c = concepts.find(x => x.id === cid);
       const wrap = document.getElementById('off-concept-sprite');
       if (!c) { wrap.innerHTML = ''; return; }
-      const mon = POKEMON_MAP[c.pokemonId];
+      updateMegaToggleBtn('btn-off-mega-toggle', c, 'off');
+      const activeId = resolveActiveFormId(c, 'off');
+      const mon = POKEMON_MAP[activeId];
       wrap.innerHTML = mon ? `${getPokemonSpriteHTML(mon, 'w-7 h-7')}<span class="text-xs font-semibold text-white">${mon.name}</span>` : '';
 
       const setAtkStats = (meta) => {
@@ -3498,8 +3562,8 @@
         document.getElementById('off-base-atk').value = meta.atk;
         document.getElementById('off-base-spa').value = meta.spa;
       };
-      if (META_BASE_STATS[c.pokemonId]) setAtkStats(META_BASE_STATS[c.pokemonId]);
-      else if (c.pokemonId) ensurePokemonStats(c.pokemonId).then(m => { if (m) { setAtkStats(m); renderOffenseCalc(); } });
+      if (META_BASE_STATS[activeId]) setAtkStats(META_BASE_STATS[activeId]);
+      else if (activeId) ensurePokemonStats(activeId).then(m => { if (m) { setAtkStats(m); renderOffenseCalc(); } });
 
       // Item & Ability auto-detection
       const itemSel = document.getElementById('off-item-mult');
@@ -3657,7 +3721,7 @@
       const c = concepts.find(x => x.id === cid);
       if (!c) { document.getElementById('offense-grid').innerHTML = ''; return; }
 
-      const atkMeta = META_BASE_STATS[c.pokemonId];
+      const atkMeta = META_BASE_STATS[resolveActiveFormId(c, 'off')];
       const atkConfig = {
         baseAtk: Number(document.getElementById('off-base-atk').value) || 100,
         baseSpa: Number(document.getElementById('off-base-spa').value) || 100,
@@ -3815,12 +3879,14 @@
       const c = concepts.find(x => x.id === cid);
       const wrap = document.getElementById('spd-concept-sprite');
       if (!c) { wrap.innerHTML = ''; return; }
-      const mon = POKEMON_MAP[c.pokemonId];
+      updateMegaToggleBtn('btn-spd-mega-toggle', c, 'spd');
+      const activeId = resolveActiveFormId(c, 'spd');
+      const mon = POKEMON_MAP[activeId];
       wrap.innerHTML = mon ? `${getPokemonSpriteHTML(mon, 'w-7 h-7')}<span class="text-xs font-semibold text-white">${mon.name}</span>` : '';
 
       const setSpe = (m) => { if (m && m.spe) document.getElementById('spd-base-spe').value = m.spe; };
-      if (META_BASE_STATS[c.pokemonId]?.spe) setSpe(META_BASE_STATS[c.pokemonId]);
-      else if (c.pokemonId) ensurePokemonStats(c.pokemonId).then(m => { if (m) { setSpe(m); renderSpeedTiers(); } });
+      if (META_BASE_STATS[activeId]?.spe) setSpe(META_BASE_STATS[activeId]);
+      else if (activeId) ensurePokemonStats(activeId).then(m => { if (m) { setSpe(m); renderSpeedTiers(); } });
 
       const st = c.stats || '';
       const sp = parseConceptSP(st);
@@ -3848,6 +3914,105 @@
         }
       }
       return null;
+    }
+
+
+    function renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial) {
+      const graphEl = document.getElementById('speed-range-graph');
+      if (!graphEl) return;
+      const inRange = groupedRows.filter(r =>
+        r.oppSpd >= myMin &&
+        r.oppSpd <= myMax &&
+        (r.tag === '32 SP +Spe' || r.tag === '32 SP Neutral')
+      );
+      const span = Math.max(1, myMax - myMin);
+      const toPct = v => Math.max(0, Math.min(100, ((v - myMin) / span) * 100));
+      const myPct = toPct(myCurrent);
+      const minNeutPct = toPct(myMinNeutral);
+      const neutPct = toPct(myMaxNeutral);
+      const maxPct = toPct(myMaxBeneficial);
+
+      const byNode = new Map();
+      inRange.forEach(r => {
+        const isPlus = r.tag === '32 SP +Spe';
+        const key = `${r.oppSpd}|${isPlus ? 'plus' : 'neut'}`;
+        if (!byNode.has(key)) byNode.set(key, { oppSpd: r.oppSpd, isPlus, mons: [], tags: [] });
+        const bucket = byNode.get(key);
+        r.mons.forEach(m => {
+          if (!bucket.mons.some(x => x.id === m.id)) bucket.mons.push(m);
+        });
+        bucket.tags.push(`${r.oppSpd} (Base ${r.baseSpe} ${r.tag}): ${r.mons.map(m => m.name).join(', ')}`);
+      });
+
+      const nodes = [...byNode.values()].sort((a, b) => a.oppSpd - b.oppSpd);
+      // Stagger across 7 rows when nodes are close horizontally (< 7% apart)
+      let prevPct = -99, rowIdx = 0;
+      const positioned = nodes.map(n => {
+        const pct = ((n.oppSpd - myMin) / span) * 100;
+        if (pct - prevPct < 7) rowIdx = (rowIdx + 1) % 7;
+        else rowIdx = 0;
+        prevPct = pct;
+        return { ...n, pct, rowIdx };
+      });
+
+      const nodesHtml = positioned.map(n => {
+        const ringCls = n.isPlus
+          ? 'border-fuchsia-400 bg-fuchsia-500/20'
+          : 'border-sky-400 bg-sky-500/20';
+        const badgeTxt = n.isPlus ? '+' : '';
+        const badgeCls = n.isPlus ? 'text-fuchsia-300' : 'text-sky-300';
+        const topPx = 28 + n.rowIdx * 34;
+        const shownMons = n.mons.slice(0, 2);
+        const extra = n.mons.length - shownMons.length;
+        return `
+          <div style="left: ${n.pct.toFixed(2)}%; top: ${topPx}px;" title="${escapeHtml(n.tags.join(' | '))}" class="absolute -translate-x-1/2 flex flex-col items-center group z-10">
+            <div class="flex items-center -space-x-1.5 px-1 py-0.5 rounded-full border-2 ${ringCls} shadow-md backdrop-blur-sm">
+              ${shownMons.map(m => getPokemonSpriteHTML(m, 'w-5 h-5')).join('')}
+              ${extra > 0 ? `<span class="text-[9px] font-bold text-white pl-1.5 pr-0.5">+${extra}</span>` : ''}
+            </div>
+            <span class="text-[9px] font-bold ${badgeCls} leading-none mt-0.5">${n.oppSpd}${badgeTxt}</span>
+          </div>`;
+      }).join('');
+
+      graphEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">Speed Range Map (${myMin} – ${myMax})</span>
+          <div class="flex flex-wrap items-center gap-3 text-[10px] text-slate-400">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-fuchsia-400 bg-fuchsia-500/25"></span>Opp Max +Spe</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full border-2 border-sky-400 bg-sky-500/25"></span>Opp Max Neutral</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>0 SP Neut (${myMinNeutral})</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Current (${myCurrent})</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Your Max Neut (${myMaxNeutral})</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-fuchsia-400"></span>Your Max +Spe (${myMaxBeneficial})</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto pb-1">
+          <div class="relative min-w-[600px] h-72 bg-surface-800/50 border border-slate-800 rounded-xl px-8">
+            <div class="absolute left-8 right-8 bottom-5 h-0.5 bg-slate-700"></div>
+            <div class="absolute left-8 bottom-1 text-[10px] font-bold text-slate-400">${myMin}</div>
+            <div class="absolute right-8 bottom-1 text-[10px] font-bold text-slate-400">${myMax}</div>
+            <div class="relative w-full h-full">
+              <!-- 0 SP Neutral Line -->
+              <div style="left: ${minNeutPct.toFixed(2)}%;" class="absolute top-3 bottom-5 border-l-2 border-dashed border-emerald-400/75 z-10 pointer-events-none">
+                <div class="absolute -top-3 -translate-x-1/2 px-1.5 py-0.2 rounded bg-emerald-500/25 border border-emerald-400/60 text-emerald-200 text-[9px] font-bold whitespace-nowrap">0 Neut: ${myMinNeutral}</div>
+              </div>
+              <!-- Max Neutral Line -->
+              <div style="left: ${neutPct.toFixed(2)}%;" class="absolute top-3 bottom-5 border-l-2 border-dashed border-sky-400/75 z-10 pointer-events-none">
+                <div class="absolute -top-3 -translate-x-1/2 px-1.5 py-0.2 rounded bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[9px] font-bold whitespace-nowrap">Max Neut: ${myMaxNeutral}</div>
+              </div>
+              <!-- Max +Spe Line -->
+              <div style="left: ${maxPct.toFixed(2)}%;" class="absolute top-3 bottom-5 border-l-2 border-dashed border-fuchsia-400/75 z-10 pointer-events-none">
+                <div class="absolute -top-3 -translate-x-1/2 px-1.5 py-0.2 rounded bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200 text-[9px] font-bold whitespace-nowrap">Max +Spe: ${myMaxBeneficial}</div>
+              </div>
+              <!-- Current Spread Line -->
+              <div style="left: ${myPct.toFixed(2)}%;" class="absolute top-0 bottom-4 w-0.5 bg-cyan-400 z-20 pointer-events-none">
+                <div class="absolute top-2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold whitespace-nowrap shadow">You: ${myCurrent}</div>
+              </div>
+              ${nodesHtml || `<div class="h-full flex items-center justify-center text-xs text-slate-500">No Max +Spe or Max Neutral tiers inside ${myMin}–${myMax}</div>`}
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderSpeedTiers() {
@@ -3929,6 +4094,9 @@
       const groupedRows = rows.groupMap ? [...rows.groupMap.values()] : [];
       groupedRows.sort((a, b) => b.oppSpd - a.oppSpd || b.baseSpe - a.baseSpe);
 
+      const myMinNeutral = calcSpeed50(myBase, 0, 1.0, false, myMod);
+      const myMaxNeutral = calcSpeed50(myBase, 32, 1.0, false, myMod);
+      renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMax);
       const listEl = document.getElementById('speed-tiers-list');
       if (!groupedRows.length) {
         listEl.innerHTML = `<div class="bg-surface-900 border border-dashed border-slate-700 rounded-2xl p-8 text-center text-sm text-slate-400">No benchmarks fall inside this Speed range (try checking "Show outside my range too").</div>`;
@@ -4635,6 +4803,20 @@
         document.getElementById('spd-zero-iv').checked = false;
         renderSpeedTiers();
         showToast(`Applied ${sp}${nat === '1.1' ? '+' : ''} Spe SP`);
+      });
+
+
+      document.getElementById('btn-def-mega-toggle').addEventListener('click', () => {
+        megaToggleState.def = !megaToggleState.def;
+        applySelectedConceptToDefender();
+      });
+      document.getElementById('btn-off-mega-toggle').addEventListener('click', () => {
+        megaToggleState.off = !megaToggleState.off;
+        applySelectedConceptToOffense();
+      });
+      document.getElementById('btn-spd-mega-toggle').addEventListener('click', () => {
+        megaToggleState.spd = !megaToggleState.spd;
+        applySelectedConceptToSpeed();
       });
 
     });
