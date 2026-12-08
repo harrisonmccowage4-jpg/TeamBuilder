@@ -300,10 +300,21 @@
             <option value="2hko">Guaranteed 2HKO</option>
           </select>
         </div>
-        <div class="flex items-center gap-2 text-xs">
+        <div class="flex items-center gap-2 text-xs flex-wrap">
+          <button id="btn-def-species-toggle" type="button" class="px-3 py-1.5 rounded-xl bg-surface-800 hover:bg-surface-700 border border-cyan-500/40 text-xs font-semibold text-cyan-300 transition">Species (<span id="def-species-count">0</span>) ▾</button>
           <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 font-semibold">Close to OHKO</span>
           <span class="px-2.5 py-1 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/35 font-semibold">Close to 2HKO</span>
         </div>
+      </div>
+      <div id="def-species-panel" class="hidden bg-surface-900 border border-slate-800 rounded-2xl p-3.5 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span class="font-semibold text-slate-300">Include Attacker Species in Comparison:</span>
+          <div class="flex gap-2">
+            <button id="btn-def-species-all" type="button" class="text-cyan-300 hover:underline text-[11px]">Select All</button>
+            <button id="btn-def-species-none" type="button" class="text-slate-400 hover:underline text-[11px]">Clear</button>
+          </div>
+        </div>
+        <div id="def-species-checks" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto"></div>
       </div>
 
       <!-- Expected Attacks Results Grid -->
@@ -568,8 +579,22 @@
                 <option value="ohko">Has Guaranteed OHKO</option>
               </select>
             </div>
-            <button id="btn-reset-off-mods" type="button" class="w-full py-1.5 rounded-lg bg-surface-900 hover:bg-surface-700 border border-slate-700 text-[11px] text-slate-300 font-medium transition">Reset All Per-Calc Modifiers</button>
+            <div class="flex gap-1.5">
+              <button id="btn-off-species-toggle" type="button" class="flex-1 py-1.5 rounded-lg bg-surface-900 hover:bg-surface-700 border border-cyan-500/40 text-[11px] text-cyan-300 font-semibold transition">Species (<span id="off-species-count">0</span>) ▾</button>
+              <button id="btn-reset-off-mods" type="button" class="px-2.5 py-1.5 rounded-lg bg-surface-900 hover:bg-surface-700 border border-slate-700 text-[11px] text-slate-300 font-medium transition" title="Reset modifiers">Reset</button>
+            </div>
           </div>
+        </div>
+        <!-- Collapsible Species Checklist for Offensive Calc -->
+        <div id="off-species-panel" class="hidden pt-3 border-t border-slate-800 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-300">Include Metagame Defenders in Comparison:</span>
+            <div class="flex gap-2">
+              <button id="btn-off-species-all" type="button" class="text-cyan-300 hover:underline text-[11px]">Select All</button>
+              <button id="btn-off-species-none" type="button" class="text-slate-400 hover:underline text-[11px]">Clear</button>
+            </div>
+          </div>
+          <div id="off-species-checks" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto"></div>
         </div>
       </div>
 
@@ -863,6 +888,41 @@
           <button id="btn-cancel-backup" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 text-xs text-slate-300">Close</button>
           <button id="btn-restore-backup-text" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Restore from Pasted Text</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- EDIT META DEFENDER BULK SPREAD MODAL -->
+  <div id="modal-meta-bulk" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="meta-bulk-title" class="text-base font-bold text-white">Edit Defender Bulk Spread</h3>
+        <button id="btn-close-meta-bulk" type="button" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <div class="grid grid-cols-3 gap-3 text-xs">
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">HP SP (0–32)</label>
+          <input id="meta-bulk-hp" type="number" min="0" max="32" value="32" class="w-full px-2.5 py-2 rounded-lg bg-surface-800 border border-slate-700 text-white" />
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">Def SP (0–32)</label>
+          <input id="meta-bulk-def" type="number" min="0" max="32" value="0" class="w-full px-2.5 py-2 rounded-lg bg-surface-800 border border-slate-700 text-white" />
+          <label class="inline-flex items-center gap-1 mt-1 text-[11px] text-slate-300 cursor-pointer"><input id="meta-bulk-nat-def" type="checkbox" class="accent-cyan-400" /><span>+Def Nature</span></label>
+        </div>
+        <div>
+          <label class="block text-slate-300 font-semibold mb-1">SpD SP (0–32)</label>
+          <input id="meta-bulk-spd" type="number" min="0" max="32" value="0" class="w-full px-2.5 py-2 rounded-lg bg-surface-800 border border-slate-700 text-white" />
+          <label class="inline-flex items-center gap-1 mt-1 text-[11px] text-slate-300 cursor-pointer"><input id="meta-bulk-nat-spd" type="checkbox" class="accent-cyan-400" /><span>+SpD Nature</span></label>
+        </div>
+      </div>
+      <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+        <input id="meta-bulk-av" type="checkbox" class="accent-cyan-400" />
+        <span>Default to Assault Vest (1.5x SpD)</span>
+      </label>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-meta-bulk" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 text-xs text-slate-300">Cancel</button>
+        <button id="btn-save-meta-bulk" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Save Spread</button>
       </div>
     </div>
   </div>
@@ -1741,6 +1801,8 @@
     let pendingDeleteId = null;
     const expandedConceptIds = new Set();
     const expandedAttackSpeciesIds = new Set();
+    const excludedDefSpecies = new Set();
+    const excludedOffDefIds = new Set();
 
     function loadConcepts() {
       try {
@@ -3066,7 +3128,18 @@
       const q = document.getElementById('calc-search').value.trim().toLowerCase();
       const tierF = document.getElementById('calc-tier-filter').value;
 
+      // Populate Defender-tab Attacker Species Checklist
+      const allDefSpecies = [...new Set(expectedAttacks.map(a => a.atkId))].sort((a, b) => (POKEMON_MAP[a]?.name || a).localeCompare(POKEMON_MAP[b]?.name || b));
+      const incDefCount = allDefSpecies.filter(id => !excludedDefSpecies.has(id)).length;
+      document.getElementById('def-species-count').textContent = `${incDefCount}/${allDefSpecies.length}`;
+      document.getElementById('def-species-checks').innerHTML = allDefSpecies.map(id => {
+        const name = POKEMON_MAP[id]?.name || id;
+        const checked = !excludedDefSpecies.has(id);
+        return `<label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer truncate"><input type="checkbox" data-def-sp-chk="${id}" ${checked ? 'checked' : ''} class="accent-cyan-400 shrink-0" /><span class="truncate">${escapeHtml(name)}</span></label>`;
+      }).join('');
+
       const filtered = results.filter(({ atk, tier }) => {
+        if (excludedDefSpecies.has(atk.atkId)) return false;
         if (tierF === 'close' && !tier.isClose) return false;
         if (tierF !== 'all' && tierF !== 'close' && tier.key !== tierF) return false;
         if (q) {
@@ -3137,19 +3210,23 @@
               ${res.tags.map(tg => `<span class="px-1.5 py-0.5 rounded bg-surface-900 border border-slate-700 text-[10px] font-semibold text-slate-300">${tg}</span>`).join('')}
             </div>
           </div>
-          ${res.maxPct >= 100 ? (() => {
+          ${res.eff > 0 ? (() => {
             const spreads = findSurvivalSpreads(atk);
             const statLabel = atk.cat === 'Physical' ? 'Def' : 'SpD';
+            const curDefTotal = hpEv + (atk.cat === 'Physical' ? defEv : spdEv);
             if (!spreads) {
-              return `<div class="text-[11px] text-rose-300/90 bg-rose-500/10 border border-rose-500/25 rounded-lg px-2.5 py-1.5">Cannot survive max roll with SP alone (even 32 HP / 32+ ${statLabel})</div>`;
+              return res.maxPct >= 100 ? `<div class="text-[11px] text-rose-300/90 bg-rose-500/10 border border-rose-500/25 rounded-lg px-2.5 py-1.5">Cannot survive max roll with SP alone (even 32 HP / 32+ ${statLabel})</div>` : '';
             }
+            const canSave = spreads.minTotal.total < curDefTotal;
+            if (res.maxPct < 100 && !canSave && res.maxPct < 50) return '';
             const rows = [
               { label: 'Min Total SP', s: spreads.minTotal, cls: 'text-emerald-300' },
               { label: 'Min HP', s: spreads.minHp, cls: 'text-cyan-300' },
               { label: 'Min ' + statLabel, s: spreads.minDef, cls: 'text-amber-300' }
             ].filter(r => r.s);
+            const saveBadge = (res.maxPct < 100 && canSave) ? `<span class="text-[10px] font-bold text-cyan-300">Save ${curDefTotal - spreads.minTotal.total} SP!</span>` : '';
             return `<div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-2 space-y-1.5">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Survive Max Roll Options (&lt;100%)</div>
+              <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Survive Max Roll Options (&lt;100%)</span>${saveBadge}</div>
               ${rows.map(r => `
                 <div class="flex items-center justify-between gap-2 text-[11px]">
                   <span class="text-slate-200"><strong class="${r.cls}">${r.label}:</strong> ${r.s.hp} HP / ${r.s.defEv}${r.s.plusNat ? '+' : ''} ${statLabel} <span class="text-slate-400">(${r.s.total} SP → ${r.s.maxPct}%)</span></span>
@@ -3707,6 +3784,23 @@
       return null;
     }
 
+
+    let editingMetaDefId = null;
+    function openMetaBulkModal(id) {
+      const d = metaDefenders.find(x => x.id === id);
+      if (!d) return;
+      editingMetaDefId = id;
+      const monName = POKEMON_MAP[d.monId]?.name || d.monId;
+      document.getElementById('meta-bulk-title').textContent = `Edit Bulk: ${monName}`;
+      document.getElementById('meta-bulk-hp').value = d.hpSp ?? 32;
+      document.getElementById('meta-bulk-def').value = d.defSp ?? 0;
+      document.getElementById('meta-bulk-spd').value = d.spdSp ?? 0;
+      document.getElementById('meta-bulk-nat-def').checked = Boolean(d.natDef);
+      document.getElementById('meta-bulk-nat-spd').checked = Boolean(d.natSpd);
+      document.getElementById('meta-bulk-av').checked = Boolean(d.defaultAv);
+      document.getElementById('modal-meta-bulk').classList.remove('hidden');
+    }
+
     function renderOffenseCalc() {
       const spAtk = Number(document.getElementById('off-sp-atk').value) || 0;
       const spSpa = Number(document.getElementById('off-sp-spa').value) || 0;
@@ -3750,7 +3844,16 @@
       const WEATHERS = ['none', 'sun', 'rain', 'sand', 'snow'];
       const TERRAINS = ['none', 'electric', 'grassy', 'psychic', 'misty'];
 
+      const incOffCount = metaDefenders.filter(d => !excludedOffDefIds.has(d.id)).length;
+      document.getElementById('off-species-count').textContent = `${incOffCount}/${metaDefenders.length}`;
+      document.getElementById('off-species-checks').innerHTML = metaDefenders.map(d => {
+        const name = POKEMON_MAP[d.monId]?.name || d.monId;
+        const checked = !excludedOffDefIds.has(d.id);
+        return `<label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer truncate"><input type="checkbox" data-off-sp-chk="${d.id}" ${checked ? 'checked' : ''} class="accent-cyan-400 shrink-0" /><span class="truncate">${escapeHtml(name)}</span></label>`;
+      }).join('');
+
       const cards = metaDefenders.filter(d => {
+        if (excludedOffDefIds.has(d.id)) return false;
         const name = POKEMON_MAP[d.monId]?.name || d.monId;
         if (q && !name.toLowerCase().includes(q) && !d.label.toLowerCase().includes(q)) return false;
         return true;
@@ -3788,6 +3891,7 @@
               <button type="button" data-off-bulk="${defObj.id}:meta" class="px-1.5 py-0.5 rounded text-[10px] border ${mod.bulkMode === 'meta' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-surface-800 border-slate-700 text-slate-400'}">Meta</button>
               <button type="button" data-off-bulk="${defObj.id}:maxhp" class="px-1.5 py-0.5 rounded text-[10px] border ${mod.bulkMode === 'maxhp' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-surface-800 border-slate-700 text-slate-400'}">32 HP</button>
               <button type="button" data-off-bulk="${defObj.id}:nobulk" class="px-1.5 py-0.5 rounded text-[10px] border ${mod.bulkMode === 'nobulk' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-surface-800 border-slate-700 text-slate-400'}">0/0/0</button>
+              <button type="button" data-edit-meta-def="${defObj.id}" class="px-1.5 py-0.5 rounded text-[10px] border bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-500/40 text-cyan-300 font-semibold transition">Edit Bulk</button>
               <button type="button" data-del-meta-def="${defObj.id}" class="ml-1 text-slate-500 hover:text-rose-400 text-sm" title="Remove target">&times;</button>
             </div>
           </div>
@@ -3798,8 +3902,11 @@
               if (!res) {
                 return `<div class="px-2.5 py-2 rounded-xl bg-surface-800/40 border border-slate-800 text-[11px] text-slate-500 flex justify-between"><span>${escapeHtml(move.name)}</span><span>Status</span></div>`;
               }
-              const ohko = (res.minPct < 100 && res.eff > 0) ? findMinOhkoSP(move, atkMeta, atkConfig, defObj, mod) : null;
+              const ohko = (res.eff > 0) ? findMinOhkoSP(move, atkMeta, atkConfig, defObj, mod) : null;
               const statLbl = move.cat === 'Physical' ? 'Atk' : 'SpA';
+              const curOffSp = move.cat === 'Physical' ? atkConfig.spAtk : atkConfig.spSpa;
+              const curPlusNat = move.cat === 'Physical' ? atkConfig.natAtk : atkConfig.natSpa;
+              const savedSp = (ohko && ohko.sp < curOffSp && ohko.plusNat === curPlusNat) ? (curOffSp - ohko.sp) : 0;
               return `
               <div class="px-2.5 py-2 rounded-xl bg-surface-800/70 border ${tier.isClose ? 'border-amber-400/50' : 'border-slate-700/80'} space-y-1">
                 <div class="flex items-center justify-between gap-1">
@@ -3812,7 +3919,7 @@
                 </div>
                 ${ohko ? `
                 <div class="flex items-center justify-between gap-1 pt-1 border-t border-slate-700/60 text-[10px]">
-                  <span class="text-emerald-300 font-medium">100%+ Min: <strong>${ohko.sp}${ohko.plusNat ? '+' : ''} ${statLbl} SP</strong></span>
+                  <span class="text-emerald-300 font-medium">100%+ Min: <strong>${ohko.sp}${ohko.plusNat ? '+' : ''} ${statLbl} SP</strong>${savedSp > 0 ? ` <span class="text-cyan-300">(Save ${savedSp})</span>` : ''}</span>
                   <button type="button" data-apply-ohko="${ohko.sp}:${ohko.isPhys ? 'Physical' : 'Special'}:${ohko.plusNat ? 1 : 0}" class="px-1.5 py-0.2 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[9px] shrink-0 transition">Apply</button>
                 </div>` : ''}
               </div>`;
@@ -4472,16 +4579,17 @@
             });
           }
         } else if (pickerState.mode === 'meta-defender') {
+          const newId = 'md_' + Date.now();
           metaDefenders.unshift({
-            id: 'md_' + Date.now(),
+            id: newId,
             monId: pickedId,
             label: '32 HP / 0 Def / 0 SpD',
-            hpSp: 32, defSp: 0, spdSp: 0, natDef: false, natSpd: false
+            hpSp: 32, defSp: 0, spdSp: 0, natDef: false, natSpd: false, defaultAv: false
           });
           saveMetaDefenders();
           document.getElementById('modal-picker').classList.add('hidden');
           renderOffenseCalc();
-          showToast('Added metagame defender');
+          openMetaBulkModal(newId);
         } else if (pickerState.mode === 'move') {
           const m = MOVE_MAP[pickedId];
           if (m) {
@@ -4757,6 +4865,11 @@
           renderOffenseCalc();
           return;
         }
+        const editBulkBtn = e.target.closest('button[data-edit-meta-def]');
+        if (editBulkBtn) {
+          openMetaBulkModal(editBulkBtn.dataset.editMetaDef);
+          return;
+        }
         const delBtn = e.target.closest('button[data-del-meta-def]');
         if (delBtn) {
           metaDefenders = metaDefenders.filter(x => x.id !== delBtn.dataset.delMetaDef);
@@ -4818,6 +4931,54 @@
         megaToggleState.spd = !megaToggleState.spd;
         applySelectedConceptToSpeed();
       });
+
+
+      document.getElementById('btn-close-meta-bulk').addEventListener('click', () => document.getElementById('modal-meta-bulk').classList.add('hidden'));
+      document.getElementById('btn-cancel-meta-bulk').addEventListener('click', () => document.getElementById('modal-meta-bulk').classList.add('hidden'));
+      document.getElementById('btn-save-meta-bulk').addEventListener('click', () => {
+        const d = metaDefenders.find(x => x.id === editingMetaDefId);
+        if (d) {
+          const clamp = v => Math.max(0, Math.min(32, Number(v) || 0));
+          d.hpSp = clamp(document.getElementById('meta-bulk-hp').value);
+          d.defSp = clamp(document.getElementById('meta-bulk-def').value);
+          d.spdSp = clamp(document.getElementById('meta-bulk-spd').value);
+          d.natDef = document.getElementById('meta-bulk-nat-def').checked;
+          d.natSpd = document.getElementById('meta-bulk-nat-spd').checked;
+          d.defaultAv = document.getElementById('meta-bulk-av').checked;
+          d.label = `${d.hpSp} HP / ${d.defSp}${d.natDef ? '+' : ''} Def / ${d.spdSp}${d.natSpd ? '+' : ''} SpD${d.defaultAv ? ' (AV)' : ''}`;
+          const m = getDefMod(d.id, d);
+          m.av = d.defaultAv;
+          m.bulkMode = 'meta';
+          saveMetaDefenders();
+          renderOffenseCalc();
+          showToast('Updated defender bulk spread');
+        }
+        document.getElementById('modal-meta-bulk').classList.add('hidden');
+      });
+
+
+      // Species Checklists Events
+      document.getElementById('btn-def-species-toggle').addEventListener('click', () => document.getElementById('def-species-panel').classList.toggle('hidden'));
+      document.getElementById('def-species-checks').addEventListener('change', e => {
+        const chk = e.target.closest('input[data-def-sp-chk]');
+        if (!chk) return;
+        if (chk.checked) excludedDefSpecies.delete(chk.dataset.defSpChk);
+        else excludedDefSpecies.add(chk.dataset.defSpChk);
+        renderCalcDb();
+      });
+      document.getElementById('btn-def-species-all').addEventListener('click', () => { excludedDefSpecies.clear(); renderCalcDb(); });
+      document.getElementById('btn-def-species-none').addEventListener('click', () => { expectedAttacks.forEach(a => excludedDefSpecies.add(a.atkId)); renderCalcDb(); });
+
+      document.getElementById('btn-off-species-toggle').addEventListener('click', () => document.getElementById('off-species-panel').classList.toggle('hidden'));
+      document.getElementById('off-species-checks').addEventListener('change', e => {
+        const chk = e.target.closest('input[data-off-sp-chk]');
+        if (!chk) return;
+        if (chk.checked) excludedOffDefIds.delete(chk.dataset.offSpChk);
+        else excludedOffDefIds.add(chk.dataset.offSpChk);
+        renderOffenseCalc();
+      });
+      document.getElementById('btn-off-species-all').addEventListener('click', () => { excludedOffDefIds.clear(); renderOffenseCalc(); });
+      document.getElementById('btn-off-species-none').addEventListener('click', () => { metaDefenders.forEach(d => excludedOffDefIds.add(d.id)); renderOffenseCalc(); });
 
     });
   </script>
