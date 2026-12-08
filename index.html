@@ -933,20 +933,30 @@
 
   <!-- EXPORT CALC DOCUMENT MODAL -->
   <div id="modal-calc-doc" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
+    <div class="bg-surface-900 border border-slate-700 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col p-5 space-y-4 shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 class="text-base font-bold text-white">Export Calc Document</h3>
-          <p class="text-xs text-slate-400">Standard Pokémon damage calculator &amp; speed tier format for all checked entries</p>
+          <h3 class="text-base font-bold text-white">Export Calc Sheet</h3>
+          <p class="text-xs text-slate-400">Grouped by Concept Title &amp; Species (Offensive, Defensive &amp; Speed Tiers together)</p>
         </div>
-        <button id="btn-close-calc-doc" type="button" class="text-slate-400 hover:text-white text-lg">&times;</button>
+        <div class="flex items-center gap-2">
+          <div class="flex bg-surface-800 p-0.5 rounded-lg border border-slate-700 text-xs">
+            <button id="btn-cd-view-visual" type="button" class="px-2.5 py-1 rounded-md font-semibold bg-cyan-500 text-slate-950">Visual Sheet</button>
+            <button id="btn-cd-view-text" type="button" class="px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:text-white">Plain Text</button>
+          </div>
+          <button id="btn-close-calc-doc" type="button" class="text-slate-400 hover:text-white text-lg px-1">&times;</button>
+        </div>
       </div>
-      <textarea id="calc-doc-preview" rows="12" placeholder="Check boxes next to calcs in Damage Calc DB, Offensive Calc, or Speed Tiers to include them here..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-800 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-400"></textarea>
+
+      <div id="calc-doc-visual" class="flex-1 overflow-y-auto bg-surface-950 border border-slate-800 rounded-xl p-4 space-y-4"></div>
+      <textarea id="calc-doc-preview" rows="12" class="hidden flex-1 w-full px-3.5 py-2.5 rounded-xl bg-surface-800 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-400"></textarea>
+
       <div class="flex flex-wrap items-center justify-between gap-2">
         <button id="btn-clear-calc-doc" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300 font-semibold">Clear Checked</button>
         <div class="flex flex-wrap gap-2">
-          <button id="btn-copy-calc-doc" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Calc Doc</button>
-          <button id="btn-download-calc-doc" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download .txt</button>
+          <button id="btn-copy-calc-doc" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Text</button>
+          <button id="btn-download-calc-doc" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">Download .txt</button>
+          <button id="btn-download-calc-png" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download Image (.png)</button>
         </div>
       </div>
     </div>
@@ -1845,22 +1855,176 @@
       return 'possible 3HKO+';
     }
 
-    function buildCalcDocText() {
-      const defs = [], offs = [], spds = [];
-      pinnedCalcDocs.forEach(v => {
-        if (v.section === 'def') defs.push(v.text);
-        else if (v.section === 'off') offs.push(v.text);
-        else if (v.section === 'spd') spds.push(v.text);
+    function getGroupedCalcDoc() {
+      // Group by Concept Title -> Opponent/Target Species Subheading
+      const byConcept = new Map();
+      pinnedCalcDocs.forEach(entry => {
+        const title = entry.concept || 'General Calcs';
+        const species = entry.species || 'Other';
+        if (!byConcept.has(title)) byConcept.set(title, new Map());
+        const spMap = byConcept.get(title);
+        if (!spMap.has(species)) spMap.set(species, []);
+        spMap.get(species).push(entry);
       });
-      const out = ['=== Pokémon VGC Regulation M-D — Calc Sheet ===', ''];
-      if (defs.length) { out.push('## Defensive Calcs', ...defs, ''); }
-      if (offs.length) { out.push('## Offensive Calcs', ...offs, ''); }
-      if (spds.length) { out.push('## Speed Tiers', ...spds, ''); }
-      if (!defs.length && !offs.length && !spds.length) {
+      return byConcept;
+    }
+
+    function buildCalcDocText() {
+      if (pinnedCalcDocs.size === 0) {
         return 'No calcs checked yet. Tick the checkbox on any calc in Damage Calc DB, Offensive Calc, or Speed Tiers.';
       }
+      const byConcept = getGroupedCalcDoc();
+      const out = ['=== Pokémon VGC Regulation M-D — Calc Sheet ===', ''];
+      byConcept.forEach((spMap, conceptTitle) => {
+        out.push(`# ${conceptTitle}`);
+        spMap.forEach((entries, species) => {
+          out.push(`  ## ${species}`);
+          entries.forEach(e => {
+            const tag = e.section === 'off' ? '[OFF]' : e.section === 'def' ? '[DEF]' : '[SPD]';
+            out.push(`    ${tag} ${e.text}`);
+          });
+        });
+        out.push('');
+      });
       return out.join('\n');
     }
+
+    function renderCalcDocVisual() {
+      const wrap = document.getElementById('calc-doc-visual');
+      if (!wrap) return;
+      if (pinnedCalcDocs.size === 0) {
+        wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No calcs checked yet. Tick the checkbox on any calc in <strong>Damage Calc DB</strong>, <strong>Offensive Calc</strong>, or <strong>Speed Tiers</strong>.</div>`;
+        return;
+      }
+      const byConcept = getGroupedCalcDoc();
+      const blocks = [];
+      byConcept.forEach((spMap, conceptTitle) => {
+        const spBlocks = [];
+        spMap.forEach((entries, species) => {
+          const rowsHtml = entries.map(e => {
+            const badge = e.section === 'off'
+              ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">OFF</span>'
+              : e.section === 'def'
+                ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">DEF</span>'
+                : '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0">SPD</span>';
+            return `<div class="flex items-start gap-2 text-xs text-slate-200 py-1">${badge}<span class="font-mono text-[11px] leading-relaxed">${escapeHtml(e.text)}</span></div>`;
+          }).join('');
+          spBlocks.push(`
+            <div class="bg-surface-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+              <div class="text-xs font-bold text-amber-300 border-b border-slate-800 pb-1">${escapeHtml(species)}</div>
+              ${rowsHtml}
+            </div>`);
+        });
+        blocks.push(`
+          <div class="bg-surface-900/50 border border-slate-700/80 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
+              <h4 class="text-sm font-extrabold text-white">${escapeHtml(conceptTitle)}</h4>
+              <span class="text-[10px] font-semibold text-cyan-300 uppercase tracking-wider">Reg M-D</span>
+            </div>
+            <div class="space-y-2.5">${spBlocks.join('')}</div>
+          </div>`);
+      });
+      wrap.innerHTML = blocks.join('');
+    }
+
+    function downloadCalcDocPNG() {
+      if (pinnedCalcDocs.size === 0) { showToast('Check at least one calc first'); return; }
+      const byConcept = getGroupedCalcDoc();
+      const width = 1040;
+      const pad = 36;
+      const maxTextW = width - pad * 2 - 70;
+
+      // Measure & lay out lines on a scratch canvas
+      const scratch = document.createElement('canvas');
+      const sctx = scratch.getContext('2d');
+      const wrapLines = (text, font) => {
+        sctx.font = font;
+        const words = text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (sctx.measureText(test).width > maxTextW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      };
+
+      const drawList = [];
+      let y = 92;
+      byConcept.forEach((spMap, conceptTitle) => {
+        drawList.push({ kind: 'concept', y, text: conceptTitle });
+        y += 38;
+        spMap.forEach((entries, species) => {
+          drawList.push({ kind: 'species', y, text: species });
+          y += 26;
+          entries.forEach(e => {
+            const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
+            drawList.push({ kind: 'entry', y, section: e.section, lines });
+            y += lines.length * 19 + 8;
+          });
+          y += 8;
+        });
+        y += 14;
+      });
+
+      const height = Math.max(240, y + 28);
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+
+      // Background
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, 0, width, height);
+
+      // Header Banner
+      ctx.fillStyle = '#0f1624';
+      ctx.fillRect(0, 0, width, 68);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(0, 66, width, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+      ctx.fillText('Pokémon VGC Regulation M-D — Calc Sheet', pad, 42);
+
+      // Render items
+      drawList.forEach(item => {
+        if (item.kind === 'concept') {
+          ctx.fillStyle = '#172033';
+          ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
+          ctx.fillStyle = '#38bdf8';
+          ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+          ctx.fillText(item.text, pad + 12, item.y - 2);
+        } else if (item.kind === 'species') {
+          ctx.fillStyle = '#fcd34d';
+          ctx.font = 'bold 14px Inter, system-ui, sans-serif';
+          ctx.fillText(item.text, pad + 8, item.y);
+        } else if (item.kind === 'entry') {
+          const badgeColor = item.section === 'off' ? '#fb7185' : item.section === 'def' ? '#34d399' : '#22d3ee';
+          const badgeLabel = item.section === 'off' ? 'OFF' : item.section === 'def' ? 'DEF' : 'SPD';
+          ctx.fillStyle = badgeColor;
+          ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+          ctx.fillText(badgeLabel, pad + 12, item.y);
+
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = '13px Inter, system-ui, sans-serif';
+          item.lines.forEach((ln, i) => {
+            ctx.fillText(ln, pad + 52, item.y + i * 19);
+          });
+        }
+      });
+
+      const url = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'vgc_reg_md_calc_sheet.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Downloaded Calc Sheet PNG!');
+    }
+
 
     function loadConcepts() {
       try {
@@ -1912,6 +2076,7 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
+
 
     // =========================================================================
     // 5. RENDERING: CONCEPT LOG
@@ -2887,6 +3052,104 @@
 
     const megaToggleState = { def: true, off: true, spd: true };
 
+    let sharedCalcConceptId = null;
+    let sharedSpread = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0, natAtk: false, natDef: false, natSpa: false, natSpd: false, speNat: '1.0' };
+    let isSyncingCalcs = false;
+
+    function pushSharedSpreadToDOM() {
+      isSyncingCalcs = true;
+      // Defensive
+      document.getElementById('def-ev-hp').value = sharedSpread.hp;
+      document.getElementById('def-ev-atk').value = sharedSpread.atk;
+      document.getElementById('def-ev-def').value = sharedSpread.def;
+      document.getElementById('def-ev-spa').value = sharedSpread.spa;
+      document.getElementById('def-ev-spd').value = sharedSpread.spd;
+      document.getElementById('def-ev-spe').value = sharedSpread.spe;
+      document.getElementById('def-nat-def').checked = sharedSpread.natDef;
+      document.getElementById('def-nat-spd').checked = sharedSpread.natSpd;
+      // Offensive
+      document.getElementById('off-sp-hp').value = sharedSpread.hp;
+      document.getElementById('off-sp-atk').value = sharedSpread.atk;
+      document.getElementById('off-sp-def').value = sharedSpread.def;
+      document.getElementById('off-sp-spa').value = sharedSpread.spa;
+      document.getElementById('off-sp-spd').value = sharedSpread.spd;
+      document.getElementById('off-sp-spe').value = sharedSpread.spe;
+      document.getElementById('off-nat-atk').checked = sharedSpread.natAtk;
+      document.getElementById('off-nat-spa').checked = sharedSpread.natSpa;
+      // Speed Tiers
+      document.getElementById('spd-sp-hp').value = sharedSpread.hp;
+      document.getElementById('spd-sp-atk').value = sharedSpread.atk;
+      document.getElementById('spd-sp-def').value = sharedSpread.def;
+      document.getElementById('spd-sp-spa').value = sharedSpread.spa;
+      document.getElementById('spd-sp-spd').value = sharedSpread.spd;
+      document.getElementById('spd-sp').value = sharedSpread.spe;
+      document.getElementById('spd-nature').value = sharedSpread.speNat;
+      isSyncingCalcs = false;
+    }
+
+    function readSpreadFromTab(tab) {
+      if (isSyncingCalcs) return;
+      if (tab === 'def') {
+        sharedSpread.hp = Number(document.getElementById('def-ev-hp').value) || 0;
+        sharedSpread.atk = Number(document.getElementById('def-ev-atk').value) || 0;
+        sharedSpread.def = Number(document.getElementById('def-ev-def').value) || 0;
+        sharedSpread.spa = Number(document.getElementById('def-ev-spa').value) || 0;
+        sharedSpread.spd = Number(document.getElementById('def-ev-spd').value) || 0;
+        sharedSpread.spe = Number(document.getElementById('def-ev-spe').value) || 0;
+        sharedSpread.natDef = document.getElementById('def-nat-def').checked;
+        sharedSpread.natSpd = document.getElementById('def-nat-spd').checked;
+      } else if (tab === 'off') {
+        sharedSpread.hp = Number(document.getElementById('off-sp-hp').value) || 0;
+        sharedSpread.atk = Number(document.getElementById('off-sp-atk').value) || 0;
+        sharedSpread.def = Number(document.getElementById('off-sp-def').value) || 0;
+        sharedSpread.spa = Number(document.getElementById('off-sp-spa').value) || 0;
+        sharedSpread.spd = Number(document.getElementById('off-sp-spd').value) || 0;
+        sharedSpread.spe = Number(document.getElementById('off-sp-spe').value) || 0;
+        sharedSpread.natAtk = document.getElementById('off-nat-atk').checked;
+        sharedSpread.natSpa = document.getElementById('off-nat-spa').checked;
+      } else if (tab === 'spd') {
+        sharedSpread.hp = Number(document.getElementById('spd-sp-hp').value) || 0;
+        sharedSpread.atk = Number(document.getElementById('spd-sp-atk').value) || 0;
+        sharedSpread.def = Number(document.getElementById('spd-sp-def').value) || 0;
+        sharedSpread.spa = Number(document.getElementById('spd-sp-spa').value) || 0;
+        sharedSpread.spd = Number(document.getElementById('spd-sp-spd').value) || 0;
+        sharedSpread.spe = Number(document.getElementById('spd-sp').value) || 0;
+        sharedSpread.speNat = document.getElementById('spd-nature').value;
+      }
+      pushSharedSpreadToDOM();
+    }
+
+    function selectSharedCalcConcept(cid) {
+      if (!cid) return;
+      sharedCalcConceptId = cid;
+      const c = concepts.find(x => x.id === cid);
+      if (!c) return;
+
+      // Sync dropdown selections if present in each tab's current scope
+      ['calc-concept-select', 'off-concept-select', 'spd-concept-select'].forEach(selId => {
+        const s = document.getElementById(selId);
+        if (s && [...s.options].some(o => o.value === cid)) s.value = cid;
+      });
+
+      // Initialize sharedSpread from the selected concept
+      const sp = parseConceptSP(c.stats || '');
+      const st = c.stats || '';
+      const natStr = c.nature || '';
+      sharedSpread = {
+        hp: sp.hp, atk: sp.atk, def: sp.def, spa: sp.spa, spd: sp.spd, spe: sp.spe,
+        natAtk: /Adamant|Jolly|Brave|Lonely|Naughty/i.test(natStr) || /\d+\+\s*Atk/i.test(st),
+        natDef: /Bold|Impish|Relaxed|Lax/i.test(natStr) || /\d+\+\s*Def/i.test(st),
+        natSpa: /Modest|Timid|Quiet|Mild|Rash/i.test(natStr) || /\d+\+\s*SpA/i.test(st),
+        natSpd: /Calm|Careful|Sassy|Gentle/i.test(natStr) || /\d+\+\s*SpD/i.test(st),
+        speNat: (/Timid|Jolly|Hasty|Naive/i.test(natStr) || /\d+\+\s*Spe/i.test(st)) ? '1.1' : (/Brave|Quiet|Relaxed|Sassy/i.test(natStr) ? '0.9' : '1.0')
+      };
+      pushSharedSpreadToDOM();
+      applySelectedConceptToDefender(true);
+      applySelectedConceptToOffense(true);
+      applySelectedConceptToSpeed(true);
+    }
+
+
     function getMegaPair(concept) {
       if (!concept || !concept.pokemonId) return { hasMega: false, baseId: concept?.pokemonId || '', megaId: '' };
       const pid = concept.pokemonId;
@@ -2925,7 +3188,7 @@
         : 'px-2 py-0.5 rounded-full text-[10px] font-bold border bg-surface-900 border-slate-600 text-slate-300 hover:text-white transition';
     }
 
-    function applySelectedConceptToDefender() {
+    function applySelectedConceptToDefender(skipSpread = false) {
       const cid = document.getElementById('calc-concept-select').value;
       const c = concepts.find(x => x.id === cid);
       const spriteWrap = document.getElementById('def-concept-sprite');
@@ -2957,16 +3220,7 @@
       else document.getElementById('def-item-effect').value = 'none';
 
       // Parse HP / Def / SpD EVs from concept stats string (defaults to 0 if omitted)
-      const st = c.stats || '';
-      const sp = parseConceptSP(st);
-      document.getElementById('def-ev-hp').value = sp.hp;
-      document.getElementById('def-ev-atk').value = sp.atk;
-      document.getElementById('def-ev-def').value = sp.def;
-      document.getElementById('def-ev-spa').value = sp.spa;
-      document.getElementById('def-ev-spd').value = sp.spd;
-      document.getElementById('def-ev-spe').value = sp.spe;
-      document.getElementById('def-nat-def').checked = /Bold|Impish|Relaxed|Lax/i.test(c.nature || '') || /\d+\+\s*Def/i.test(st);
-      document.getElementById('def-nat-spd').checked = /Calm|Careful|Sassy|Gentle/i.test(c.nature || '') || /\d+\+\s*SpD/i.test(st);
+      if (!skipSpread && c.id !== sharedCalcConceptId) { selectSharedCalcConcept(c.id); return; }
 
       renderCalcDb();
     }
@@ -2991,7 +3245,7 @@
       syncAttackBaseStatInput();
 
       document.getElementById('calc-concept-scope').addEventListener('change', populateConceptDefenderSelect);
-      document.getElementById('calc-concept-select').addEventListener('change', applySelectedConceptToDefender);
+      document.getElementById('calc-concept-select').addEventListener('change', e => selectSharedCalcConcept(e.target.value));
       ['def-type-1','def-type-2','def-base-hp','def-item-effect','def-ev-hp','def-ev-atk','def-ev-def','def-ev-spa','def-ev-spe','def-base-def','def-nat-def','def-ev-spd','def-base-spd','def-nat-spd','field-weather','field-terrain','field-reflect','field-lightscreen','field-intimidate']
         .forEach(id => document.getElementById(id).addEventListener('input', renderCalcDb));
 
@@ -3251,13 +3505,15 @@
               const defItemTxt = document.getElementById('def-item-effect').value === 'av' ? ' Assault Vest' : '';
               const modTxt = res.tags.filter(t => !t.endsWith('x')).join(', ');
               const lineStr = `${atk.label} ${atk.move} vs. ${defStatTxt}${defItemTxt} ${defName}${modTxt ? ' (' + modTxt + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
+              const defConceptTitle = document.getElementById('calc-concept-select')?.selectedOptions?.[0]?.textContent || defName;
+              const atkSpeciesName = atkMon ? atkMon.name : atk.atkId;
               const pinKey = 'def_' + atk.id + '_' + defName;
-              if (pinnedCalcDocs.has(pinKey)) pinnedCalcDocs.set(pinKey, { section: 'def', text: lineStr });
+              if (pinnedCalcDocs.has(pinKey)) pinnedCalcDocs.set(pinKey, { section: 'def', concept: defConceptTitle, species: atkSpeciesName, text: lineStr });
               return `
         <div class="bg-surface-900 border ${tier.cardRing} rounded-xl p-3.5 flex flex-col gap-2.5 transition">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <input type="checkbox" data-pin-calc="${pinKey}" data-pin-sec="def" data-pin-line="${escapeHtml(lineStr)}" ${pinnedCalcDocs.has(pinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 cursor-pointer" />
+              <input type="checkbox" data-pin-calc="${pinKey}" data-pin-sec="def" data-pin-concept="${escapeHtml(defConceptTitle)}" data-pin-species="${escapeHtml(atkSpeciesName)}" data-pin-line="${escapeHtml(lineStr)}" ${pinnedCalcDocs.has(pinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 cursor-pointer" />
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${tier.cls}">${tier.label}</span>
             </div>
             <div class="flex items-center gap-2">
@@ -3692,7 +3948,7 @@
       applySelectedConceptToOffense();
     }
 
-    function applySelectedConceptToOffense() {
+    function applySelectedConceptToOffense(skipSpread = false) {
       const cid = document.getElementById('off-concept-select').value;
       const c = concepts.find(x => x.id === cid);
       const wrap = document.getElementById('off-concept-sprite');
@@ -3724,17 +3980,7 @@
       else if (abStr.includes('aerilate') || abStr.includes('pixilate')) abSel.value = 'ate';
       else abSel.value = 'none';
 
-      // Parse Atk / SpA SP from concept stats
-      const st = c.stats || '';
-      const sp = parseConceptSP(st);
-      document.getElementById('off-sp-hp').value = sp.hp;
-      document.getElementById('off-sp-atk').value = sp.atk;
-      document.getElementById('off-sp-def').value = sp.def;
-      document.getElementById('off-sp-spa').value = sp.spa;
-      document.getElementById('off-sp-spd').value = sp.spd;
-      document.getElementById('off-sp-spe').value = sp.spe;
-      document.getElementById('off-nat-atk').checked = /Adamant|Jolly|Brave|Lonely|Naughty/i.test(c.nature || '') || /\d+\+\s*Atk/i.test(st);
-      document.getElementById('off-nat-spa').checked = /Modest|Timid|Quiet|Mild|Rash/i.test(c.nature || '') || /\d+\+\s*SpA/i.test(st);
+      if (!skipSpread && c.id !== sharedCalcConceptId) { selectSharedCalcConcept(c.id); return; }
 
       renderOffenseCalc();
     }
@@ -3989,13 +4235,13 @@
               if (mod.terrain !== 'none') activeMods.push('on ' + mod.terrain + ' Terrain');
               if (mod.crit) activeMods.push('Crit');
               const offLine = `${atkSpTxt}${atkItemTxt} ${atkMonName} ${move.name} vs. ${defObj.label} ${defMonName}${activeMods.length ? ' (' + activeMods.join(', ') + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
-              const offPinKey = `off_${defObj.id}_${move.name}`;
-              if (pinnedCalcDocs.has(offPinKey)) pinnedCalcDocs.set(offPinKey, { section: 'off', text: offLine });
+              const offPinKey = `off_${c.id}_${defObj.id}_${move.name}`;
+              if (pinnedCalcDocs.has(offPinKey)) pinnedCalcDocs.set(offPinKey, { section: 'off', concept: c.title, species: defMonName, text: offLine });
               return `
               <div class="px-2.5 py-2 rounded-xl bg-surface-800/70 border ${tier.isClose ? 'border-amber-400/50' : 'border-slate-700/80'} space-y-1">
                 <div class="flex items-center justify-between gap-1">
                   <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer">
-                    <input type="checkbox" data-pin-calc="${offPinKey}" data-pin-sec="off" data-pin-line="${escapeHtml(offLine)}" ${pinnedCalcDocs.has(offPinKey) ? 'checked' : ''} class="accent-amber-400 shrink-0" />
+                    <input type="checkbox" data-pin-calc="${offPinKey}" data-pin-sec="off" data-pin-concept="${escapeHtml(c.title)}" data-pin-species="${escapeHtml(defMonName)}" data-pin-line="${escapeHtml(offLine)}" ${pinnedCalcDocs.has(offPinKey) ? 'checked' : ''} class="accent-amber-400 shrink-0" />
                     <span class="text-xs font-semibold text-white truncate">${escapeHtml(move.name)}</span>
                   </label>
                   <span class="text-[10px] text-slate-400 shrink-0">${res.eff}x</span>
@@ -4068,7 +4314,7 @@
       applySelectedConceptToSpeed();
     }
 
-    function applySelectedConceptToSpeed() {
+    function applySelectedConceptToSpeed(skipSpread = false) {
       const cid = document.getElementById('spd-concept-select').value;
       const c = concepts.find(x => x.id === cid);
       const wrap = document.getElementById('spd-concept-sprite');
@@ -4082,17 +4328,7 @@
       if (META_BASE_STATS[activeId]?.spe) setSpe(META_BASE_STATS[activeId]);
       else if (activeId) ensurePokemonStats(activeId).then(m => { if (m) { setSpe(m); renderSpeedTiers(); } });
 
-      const st = c.stats || '';
-      const sp = parseConceptSP(st);
-      document.getElementById('spd-sp-hp').value = sp.hp;
-      document.getElementById('spd-sp-atk').value = sp.atk;
-      document.getElementById('spd-sp-def').value = sp.def;
-      document.getElementById('spd-sp-spa').value = sp.spa;
-      document.getElementById('spd-sp-spd').value = sp.spd;
-      document.getElementById('spd-sp').value = sp.spe;
-      if (/Timid|Jolly|Hasty|Naive/i.test(c.nature || '') || /\d+\+\s*Spe/i.test(st)) document.getElementById('spd-nature').value = '1.1';
-      else if (/Brave|Quiet|Relaxed|Sassy/i.test(c.nature || '')) document.getElementById('spd-nature').value = '0.9';
-      else document.getElementById('spd-nature').value = '1.0';
+      if (!skipSpread && c.id !== sharedCalcConceptId) { selectSharedCalcConcept(c.id); return; }
 
       renderSpeedTiers();
     }
@@ -4321,12 +4557,14 @@
 
         const mySpdName = document.getElementById('spd-concept-sprite')?.innerText?.trim() || 'Concept';
         const spdLine = `${myCurrent} Spe (${mySp}${myNat === 1.1 ? '+' : myNat === 0.9 ? '-' : ''} Spe SP) ${mySpdName} vs. ${r.oppSpd} Spe (Base ${r.baseSpe} ${r.tag}) [${r.mons.map(m => m.name).join(', ')}] -- ${diff > 0 ? 'Outspeeds by +' + diff : diff === 0 ? 'Speed Tie' : 'Slower by ' + Math.abs(diff)}${r.outspeed ? ' | Beat by +1: ' + r.outspeed.sp + (r.outspeed.plusNat ? '+' : '') + ' Spe SP' : ''}`;
+        const spdConceptTitle = document.getElementById('spd-concept-select')?.selectedOptions?.[0]?.textContent || mySpdName;
+        const spdSpecies = r.mons.map(m => m.name).join(' / ');
         const spdPinKey = `spd_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
-        if (pinnedCalcDocs.has(spdPinKey)) pinnedCalcDocs.set(spdPinKey, { section: 'spd', text: spdLine });
+        if (pinnedCalcDocs.has(spdPinKey)) pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine });
         return `
         <div class="bg-surface-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-line="${escapeHtml(spdLine)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
+            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
             <div class="w-14 text-center shrink-0 bg-surface-800/80 border border-slate-700/80 rounded-lg py-1">
               <div class="text-base font-extrabold text-white leading-tight">${r.oppSpd}</div>
               <div class="text-[9px] text-cyan-300 font-semibold">Base ${r.baseSpe}</div>
@@ -4466,7 +4704,7 @@
         });
       }
       document.getElementById('tab-log').addEventListener('click', () => switchMainTab('log'));
-      document.getElementById('tab-calc').addEventListener('click', () => switchMainTab('calc'));
+      document.getElementById('tab-calc').addEventListener('click', () => { switchMainTab('calc'); renderCalcDb(); });
       document.getElementById('tab-offense').addEventListener('click', () => { switchMainTab('offense'); renderOffenseCalc(); });
       document.getElementById('tab-speed').addEventListener('click', () => { switchMainTab('speed'); renderSpeedTiers(); });
       document.getElementById('tab-team').addEventListener('click', () => { switchMainTab('team'); renderTeamBuilder(); });
@@ -4554,6 +4792,7 @@
             document.getElementById('def-ev-spd').value = Number(defEv);
             document.getElementById('def-nat-spd').checked = plusNat === '1';
           }
+          readSpreadFromTab('def');
           renderCalcDb();
           showToast(`Applied ${hp} HP / ${defEv}${plusNat === '1' ? '+' : ''} ${cat === 'Physical' ? 'Def' : 'SpD'}`);
           return;
@@ -4905,7 +5144,7 @@
 
       // Offensive Calc Events
       document.getElementById('off-concept-scope').addEventListener('change', populateOffenseConceptSelect);
-      document.getElementById('off-concept-select').addEventListener('change', applySelectedConceptToOffense);
+      document.getElementById('off-concept-select').addEventListener('change', e => selectSharedCalcConcept(e.target.value));
       ['off-item-mult', 'off-ability-mult', 'off-base-atk', 'off-sp-hp', 'off-sp-atk', 'off-sp-def', 'off-nat-atk', 'off-base-spa', 'off-sp-spa', 'off-sp-spd', 'off-sp-spe', 'off-nat-spa', 'off-search', 'off-tier-filter']
         .forEach(id => document.getElementById(id).addEventListener('input', renderOffenseCalc));
       document.getElementById('btn-add-meta-def').addEventListener('click', () => openPicker('meta-defender', 'metaDefender'));
@@ -4925,6 +5164,7 @@
             document.getElementById('off-sp-spa').value = Number(sp);
             document.getElementById('off-nat-spa').checked = plusNat === '1';
           }
+          readSpreadFromTab('off');
           renderOffenseCalc();
           showToast(`Applied ${sp}${plusNat === '1' ? '+' : ''} ${cat === 'Physical' ? 'Atk' : 'SpA'} SP`);
           return;
@@ -4974,7 +5214,7 @@
 
       // Speed Tiers Events
       document.getElementById('spd-concept-scope').addEventListener('change', populateSpeedConceptSelect);
-      document.getElementById('spd-concept-select').addEventListener('change', applySelectedConceptToSpeed);
+      document.getElementById('spd-concept-select').addEventListener('change', e => selectSharedCalcConcept(e.target.value));
       ['spd-base-spe', 'spd-nature', 'spd-zero-iv', 'spd-sp-hp', 'spd-sp-atk', 'spd-sp-def', 'spd-sp-spa', 'spd-sp-spd', 'spd-sp', 'spd-search', 'spd-show-all', 'spd-inc-normal', 'spd-inc-tw', 'spd-inc-scarf', 'spd-inc-minus1']
         .forEach(id => document.getElementById(id).addEventListener('input', renderSpeedTiers));
 
@@ -5006,23 +5246,21 @@
         document.getElementById('spd-sp').value = Number(sp);
         document.getElementById('spd-nature').value = nat;
         document.getElementById('spd-zero-iv').checked = false;
+        readSpreadFromTab('spd');
         renderSpeedTiers();
         showToast(`Applied ${sp}${nat === '1.1' ? '+' : ''} Spe SP`);
       });
 
 
-      document.getElementById('btn-def-mega-toggle').addEventListener('click', () => {
-        megaToggleState.def = !megaToggleState.def;
-        applySelectedConceptToDefender();
-      });
-      document.getElementById('btn-off-mega-toggle').addEventListener('click', () => {
-        megaToggleState.off = !megaToggleState.off;
-        applySelectedConceptToOffense();
-      });
-      document.getElementById('btn-spd-mega-toggle').addEventListener('click', () => {
-        megaToggleState.spd = !megaToggleState.spd;
-        applySelectedConceptToSpeed();
-      });
+      function toggleAllMega(val) {
+        megaToggleState.def = val; megaToggleState.off = val; megaToggleState.spd = val;
+        applySelectedConceptToDefender(true);
+        applySelectedConceptToOffense(true);
+        applySelectedConceptToSpeed(true);
+      }
+      document.getElementById('btn-def-mega-toggle').addEventListener('click', () => toggleAllMega(!megaToggleState.def));
+      document.getElementById('btn-off-mega-toggle').addEventListener('click', () => toggleAllMega(!megaToggleState.off));
+      document.getElementById('btn-spd-mega-toggle').addEventListener('click', () => toggleAllMega(!megaToggleState.spd));
 
 
       document.getElementById('btn-close-meta-bulk').addEventListener('click', () => document.getElementById('modal-meta-bulk').classList.add('hidden'));
@@ -5078,16 +5316,32 @@
         const chk = e.target.closest('input[data-pin-calc]');
         if (!chk) return;
         const key = chk.dataset.pinCalc;
-        if (chk.checked) pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, text: chk.dataset.pinLine });
+        if (chk.checked) pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, concept: chk.dataset.pinConcept || 'General', species: chk.dataset.pinSpecies || 'Other', text: chk.dataset.pinLine });
         else pinnedCalcDocs.delete(key);
         updateCalcDocBadge();
       });
 
       // Calc Document Export Modal
       document.getElementById('btn-open-calc-doc').addEventListener('click', () => {
+        renderCalcDocVisual();
+        renderCalcDocVisual();
         document.getElementById('calc-doc-preview').value = buildCalcDocText();
         document.getElementById('modal-calc-doc').classList.remove('hidden');
       });
+      document.getElementById('btn-cd-view-visual').addEventListener('click', () => {
+        document.getElementById('calc-doc-visual').classList.remove('hidden');
+        document.getElementById('calc-doc-preview').classList.add('hidden');
+        document.getElementById('btn-cd-view-visual').className = 'px-2.5 py-1 rounded-md font-semibold bg-cyan-500 text-slate-950';
+        document.getElementById('btn-cd-view-text').className = 'px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:text-white';
+      });
+      document.getElementById('btn-cd-view-text').addEventListener('click', () => {
+        document.getElementById('calc-doc-preview').value = buildCalcDocText();
+        document.getElementById('calc-doc-preview').classList.remove('hidden');
+        document.getElementById('calc-doc-visual').classList.add('hidden');
+        document.getElementById('btn-cd-view-text').className = 'px-2.5 py-1 rounded-md font-semibold bg-cyan-500 text-slate-950';
+        document.getElementById('btn-cd-view-visual').className = 'px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:text-white';
+      });
+      document.getElementById('btn-download-calc-png').addEventListener('click', downloadCalcDocPNG);
       document.getElementById('btn-close-calc-doc').addEventListener('click', () => document.getElementById('modal-calc-doc').classList.add('hidden'));
       document.getElementById('btn-clear-calc-doc').addEventListener('click', () => {
         pinnedCalcDocs.clear();
@@ -5107,6 +5361,14 @@
         downloadFile('vgc_reg_md_calc_doc.txt', document.getElementById('calc-doc-preview').value, 'text/plain');
         showToast('Downloaded Calc Document');
       });
+
+
+      ['def-ev-hp','def-ev-atk','def-ev-def','def-ev-spa','def-ev-spd','def-ev-spe','def-nat-def','def-nat-spd']
+        .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('def')));
+      ['off-sp-hp','off-sp-atk','off-sp-def','off-sp-spa','off-sp-spd','off-sp-spe','off-nat-atk','off-nat-spa']
+        .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('off')));
+      ['spd-sp-hp','spd-sp-atk','spd-sp-def','spd-sp-spa','spd-sp-spd','spd-sp','spd-nature']
+        .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('spd')));
 
     });
   </script>
