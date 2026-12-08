@@ -1965,14 +1965,26 @@
       wrap.innerHTML = blocks.join('') + graphHtml;
     }
 
-    function downloadCalcDocPNG() {
+    function loadCorsSprite(mon) {
+      return new Promise(resolve => {
+        if (!mon || !mon.dexId) { resolve(null); return; }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        const timer = setTimeout(() => resolve(null), 2500);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); resolve(null); };
+        img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${mon.dexId}.png`;
+      });
+    }
+
+    async function downloadCalcDocPNG() {
       if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) { showToast('Check at least one calc or include the Speed Graph first'); return; }
+      showToast('Rendering PNG with sprites...');
       const byConcept = getGroupedCalcDoc();
-      const width = 1040;
+      const width = 1080;
       const pad = 36;
       const maxTextW = width - pad * 2 - 70;
 
-      // Measure & lay out lines on a scratch canvas
       const scratch = document.createElement('canvas');
       const sctx = scratch.getContext('2d');
       const wrapLines = (text, font) => {
@@ -2007,8 +2019,22 @@
         y += 14;
       });
 
-      const graphHeight = (includeSpeedGraphInDoc && lastSpeedGraphSnapshot) ? 210 : 0;
-      const height = Math.max(240, y + graphHeight + 28);
+      const hasGraph = includeSpeedGraphInDoc && lastSpeedGraphSnapshot;
+      const graphHeight = hasGraph ? 380 : 0;
+      const height = Math.max(260, y + graphHeight + 28);
+
+      // Preload all sprites needed for the Speed Range Map
+      const spriteMap = new Map();
+      if (hasGraph) {
+        const snap = lastSpeedGraphSnapshot;
+        const monsToLoad = [];
+        snap.nodes.forEach(n => n.mons.slice(0, 2).forEach(m => monsToLoad.push(m)));
+        (snap.dottedNodes || []).forEach(dn => { if (dn.mon) monsToLoad.push(dn.mon); });
+        const uniqueMons = [...new Map(monsToLoad.filter(Boolean).map(m => [m.dexId, m])).values()];
+        const imgs = await Promise.all(uniqueMons.map(m => loadCorsSprite(m)));
+        uniqueMons.forEach((m, i) => { if (imgs[i]) spriteMap.set(m.dexId, imgs[i]); });
+      }
+
       const canvas = document.createElement('canvas');
       canvas.width = width;
       canvas.height = height;
@@ -2027,7 +2053,7 @@
       ctx.font = 'bold 22px Inter, system-ui, sans-serif';
       ctx.fillText('Pokémon VGC Regulation M-D — Calc Sheet', pad, 42);
 
-      // Render items
+      // Draw text calcs
       drawList.forEach(item => {
         if (item.kind === 'concept') {
           ctx.fillStyle = '#172033';
@@ -2045,65 +2071,132 @@
           ctx.fillStyle = badgeColor;
           ctx.font = 'bold 11px Inter, system-ui, sans-serif';
           ctx.fillText(badgeLabel, pad + 12, item.y);
-
           ctx.fillStyle = '#e2e8f0';
           ctx.font = '13px Inter, system-ui, sans-serif';
-          item.lines.forEach((ln, i) => {
-            ctx.fillText(ln, pad + 52, item.y + i * 19);
-          });
+          item.lines.forEach((ln, i) => ctx.fillText(ln, pad + 52, item.y + i * 19));
         }
       });
 
-      if (includeSpeedGraphInDoc && lastSpeedGraphSnapshot) {
+      // Draw exact 7-row Speed Range Map + Team Dotted Lines + Sprites
+      if (hasGraph) {
         const snap = lastSpeedGraphSnapshot;
         const gy = y + 6;
         const gw = width - pad * 2;
-        const gh = 180;
+        const gh = 356;
+
         ctx.fillStyle = '#0f1624';
         ctx.fillRect(pad, gy, gw, gh);
-        ctx.strokeStyle = '#334155';
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 1.5;
         ctx.strokeRect(pad, gy, gw, gh);
 
-        ctx.fillStyle = '#22d3ee';
+        // Title & Legend
+        ctx.fillStyle = '#67e8f9';
         ctx.font = 'bold 13px Inter, system-ui, sans-serif';
-        ctx.fillText(`Speed Range Map (${snap.gMin} - ${snap.gMax})`, pad + 12, gy + 22);
+        ctx.fillText(`SPEED RANGE MAP (${snap.gMin} – ${snap.gMax})`, pad + 16, gy + 24);
 
-        const axL = pad + 30, axR = pad + gw - 30, axW = axR - axL, axY = gy + gh - 24;
-        ctx.fillStyle = '#475569';
+        ctx.font = '11px Inter, system-ui, sans-serif';
+        ctx.fillStyle = '#e879f9'; ctx.fillText('● Opp Max +Spe', pad + 330, gy + 24);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText('● Opp Max Neut', pad + 440, gy + 24);
+        ctx.fillStyle = '#22d3ee'; ctx.fillText(`│ You (${snap.myCurrent})`, pad + 555, gy + 24);
+        ctx.fillStyle = '#34d399'; ctx.fillText('┆ Team / Pre-Mega', pad + 645, gy + 24);
+
+        // Inner plot box
+        const px = pad + 16, py = gy + 36, pw = gw - 32, ph = gh - 50;
+        ctx.fillStyle = '#131c2e';
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeStyle = '#1e293b';
+        ctx.strokeRect(px, py, pw, ph);
+
+        const axL = px + 36, axR = px + pw - 36, axW = axR - axL, axY = py + ph - 22;
+        ctx.fillStyle = '#334155';
         ctx.fillRect(axL, axY, axW, 2);
         ctx.fillStyle = '#94a3b8';
-        ctx.font = '11px Inter, system-ui, sans-serif';
+        ctx.font = 'bold 11px Inter, system-ui, sans-serif';
         ctx.fillText(String(snap.gMin), axL - 8, axY + 15);
         ctx.fillText(String(snap.gMax), axR - 14, axY + 15);
 
         const spSpan = Math.max(1, snap.gMax - snap.gMin);
         const gx = v => axL + ((v - snap.gMin) / spSpan) * axW;
 
-        const drawVLine = (v, color, lbl, yOff) => {
+        // 1. Reference lines (0 Neut, Max Neut, Max +Spe, Current)
+        const drawRefLine = (v, color, label, dashed, labelY) => {
           const x = gx(v);
           ctx.save();
           ctx.strokeStyle = color;
-          ctx.setLineDash([4, 3]);
-          ctx.beginPath(); ctx.moveTo(x, gy + 32); ctx.lineTo(x, axY); ctx.stroke();
+          ctx.lineWidth = dashed ? 1.5 : 2.5;
+          if (dashed) ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(x, py + 24); ctx.lineTo(x, axY); ctx.stroke();
           ctx.restore();
           ctx.fillStyle = color;
           ctx.font = 'bold 10px Inter, system-ui, sans-serif';
-          ctx.fillText(lbl, Math.max(axL, Math.min(axR - 60, x - 20)), gy + yOff);
+          const tw = ctx.measureText(label).width;
+          ctx.fillText(label, Math.max(axL, Math.min(axR - tw, x - tw / 2)), py + labelY);
         };
-        drawVLine(snap.myMinNeutral, '#34d399', '0N:' + snap.myMinNeutral, 42);
-        drawVLine(snap.myCurrent, '#22d3ee', 'You:' + snap.myCurrent, 56);
-        drawVLine(snap.myMaxNeutral, '#38bdf8', 'MaxN:' + snap.myMaxNeutral, 42);
-        drawVLine(snap.myMaxBeneficial, '#e879f9', 'Max+:' + snap.myMaxBeneficial, 56);
+        drawRefLine(snap.myMinNeutral, '#34d399', `0 Neut: ${snap.myMinNeutral}`, true, 14);
+        drawRefLine(snap.myMaxNeutral, '#38bdf8', `Max Neut: ${snap.myMaxNeutral}`, true, 14);
+        drawRefLine(snap.myMaxBeneficial, '#e879f9', `Max +Spe: ${snap.myMaxBeneficial}`, true, 14);
+        drawRefLine(snap.myCurrent, '#22d3ee', `You: ${snap.myCurrent}`, false, 28);
 
-        snap.nodes.forEach((n, idx) => {
+        // 2. Opponent 7-row icons + speed labels
+        snap.nodes.forEach(n => {
           const x = gx(n.oppSpd);
-          const ny = gy + 78 + (idx % 4) * 20;
-          ctx.fillStyle = n.isPlus ? '#e879f9' : '#38bdf8';
-          ctx.beginPath(); ctx.arc(x, ny, 4, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#cbd5e1';
-          ctx.font = '10px Inter, system-ui, sans-serif';
-          const shortName = (n.mons[0]?.name || '').slice(0, 8);
-          ctx.fillText(`${shortName} ${n.oppSpd}`, Math.max(axL, Math.min(axR - 65, x - 18)), ny - 6);
+          const ny = py + 44 + n.rowIdx * 34;
+          const shown = n.mons.slice(0, 2);
+          const pillW = shown.length === 2 ? 44 : 26;
+          const pillH = 24;
+
+          ctx.fillStyle = n.isPlus ? 'rgba(217, 70, 239, 0.22)' : 'rgba(56, 189, 248, 0.22)';
+          ctx.strokeStyle = n.isPlus ? '#e879f9' : '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x - pillW / 2, ny, pillW, pillH, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          shown.forEach((m, idx) => {
+            const img = spriteMap.get(m.dexId);
+            const ix = x - pillW / 2 + 3 + idx * 17;
+            if (img) ctx.drawImage(img, ix, ny + 1, 22, 22);
+            else {
+              ctx.fillStyle = '#e2e8f0';
+              ctx.font = 'bold 9px Inter, system-ui, sans-serif';
+              ctx.fillText(m.name.slice(0, 3), ix + 2, ny + 15);
+            }
+          });
+
+          ctx.fillStyle = n.isPlus ? '#f0abfc' : '#7dd3fc';
+          ctx.font = 'bold 9px Inter, system-ui, sans-serif';
+          const spLbl = `${n.oppSpd}${n.isPlus ? '+' : ''}`;
+          const lw = ctx.measureText(spLbl).width;
+          ctx.fillText(spLbl, x - lw / 2, ny + pillH + 10);
+        });
+
+        // 3. Compared Team Dotted Lines + Top Sprites
+        (snap.dottedNodes || []).forEach((dn, idx) => {
+          const x = gx(dn.speed);
+          const color = dn.isMega ? '#e879f9' : '#34d399';
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath(); ctx.moveTo(x, py + 24); ctx.lineTo(x, axY); ctx.stroke();
+          ctx.restore();
+
+          const topY = py + 4 + (idx % 2) * 18;
+          ctx.fillStyle = '#0f1624';
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x - 24, topY, 48, 22, 11);
+          ctx.fill();
+          ctx.stroke();
+
+          const img = dn.mon ? spriteMap.get(dn.mon.dexId) : null;
+          if (img) ctx.drawImage(img, x - 21, topY + 1, 20, 20);
+          ctx.fillStyle = color;
+          ctx.font = 'bold 9px Inter, system-ui, sans-serif';
+          ctx.fillText(`${dn.speed}${dn.isMega ? 'M' : ''}`, x + 1, topY + 14);
         });
       }
 
@@ -2168,6 +2261,7 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
+
 
 
     // =========================================================================
@@ -4633,17 +4727,32 @@
           </div>
         </div>
       `;
+      const snapDotted = [];
+      multiEntries.forEach(e => {
+        if (e.preInfo && e.postInfo) {
+          if (!e.isActive) {
+            snapDotted.push({ title: e.concept.title + ' (Pre-Mega)', mon: e.preInfo.mon, speed: e.preInfo.speed, isMega: false });
+            snapDotted.push({ title: e.concept.title + ' (Mega)', mon: e.postInfo.mon, speed: e.postInfo.speed, isMega: true });
+          } else if (e.preInfo.speed !== e.postInfo.speed) {
+            snapDotted.push({ title: e.concept.title + ' (Pre-Mega)', mon: e.preInfo.mon, speed: e.preInfo.speed, isMega: false });
+          }
+        } else if (!e.isActive) {
+          snapDotted.push({ title: e.concept.title, mon: e.mon, speed: e.speed, isMega: false });
+        }
+      });
+      const seenSnap = new Set();
+      const filteredSnapDotted = snapDotted.filter(dn => {
+        if (dn.speed < gMin || dn.speed > gMax) return false;
+        const k = (dn.mon?.id || '') + '_' + dn.speed;
+        if (seenSnap.has(k)) return false;
+        seenSnap.add(k);
+        return true;
+      });
+
       lastSpeedGraphSnapshot = {
         gMin, gMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial,
         nodes: positioned,
-        multiEntries: multiEntries.map(e => ({
-          title: e.concept.title,
-          name: e.mon?.name || e.concept.title,
-          speed: e.speed,
-          isActive: e.isActive,
-          preSpeed: e.preInfo?.speed ?? null,
-          postSpeed: e.postInfo?.speed ?? null
-        }))
+        dottedNodes: filteredSnapDotted
       };
       const pinBtn = document.getElementById('btn-pin-spd-graph');
       if (pinBtn) {
