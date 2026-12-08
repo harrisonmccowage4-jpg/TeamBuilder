@@ -69,6 +69,9 @@
           <button id="tab-dex" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Reg M-D Dex &amp; Items</button>
         </nav>
 
+        <button id="btn-open-calc-doc" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 transition">
+          Calc Doc <span id="calc-doc-count" class="px-1.5 py-0.2 rounded-full bg-amber-500/25 text-[11px]">0</span>
+        </button>
         <button id="btn-new-concept" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-md shadow-emerald-500/20 transition">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           New Concept
@@ -923,6 +926,28 @@
       <div class="flex justify-end gap-2 pt-2">
         <button id="btn-cancel-meta-bulk" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 text-xs text-slate-300">Cancel</button>
         <button id="btn-save-meta-bulk" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">Save Spread</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- EXPORT CALC DOCUMENT MODAL -->
+  <div id="modal-calc-doc" class="hidden fixed inset-0 z-[75] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Export Calc Document</h3>
+          <p class="text-xs text-slate-400">Standard Pokémon damage calculator &amp; speed tier format for all checked entries</p>
+        </div>
+        <button id="btn-close-calc-doc" type="button" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <textarea id="calc-doc-preview" rows="12" placeholder="Check boxes next to calcs in Damage Calc DB, Offensive Calc, or Speed Tiers to include them here..." class="w-full px-3.5 py-2.5 rounded-xl bg-surface-800 border border-slate-700 text-xs font-mono text-slate-100 focus:outline-none focus:border-cyan-400"></textarea>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <button id="btn-clear-calc-doc" type="button" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-xs text-rose-300 font-semibold">Clear Checked</button>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-calc-doc" type="button" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Calc Doc</button>
+          <button id="btn-download-calc-doc" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download .txt</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1803,6 +1828,39 @@
     const expandedAttackSpeciesIds = new Set();
     const excludedDefSpecies = new Set();
     const excludedOffDefIds = new Set();
+    const pinnedCalcDocs = new Map(); // key -> { section: 'def'|'off'|'spd', text: string }
+
+    function updateCalcDocBadge() {
+      const el = document.getElementById('calc-doc-count');
+      if (el) el.textContent = pinnedCalcDocs.size;
+    }
+
+    function formatKoSuffix(minPct, maxPct, crit = false) {
+      if (maxPct === 0) return 'does nothing (Immune)';
+      if (minPct >= 100) return 'guaranteed OHKO';
+      if (maxPct >= 100) return 'chance to OHKO';
+      if (minPct >= 50) return 'guaranteed 2HKO';
+      if (maxPct >= 50) return 'chance to 2HKO';
+      if (minPct >= 33.4) return 'guaranteed 3HKO';
+      return 'possible 3HKO+';
+    }
+
+    function buildCalcDocText() {
+      const defs = [], offs = [], spds = [];
+      pinnedCalcDocs.forEach(v => {
+        if (v.section === 'def') defs.push(v.text);
+        else if (v.section === 'off') offs.push(v.text);
+        else if (v.section === 'spd') spds.push(v.text);
+      });
+      const out = ['=== Pokémon VGC Regulation M-D — Calc Sheet ===', ''];
+      if (defs.length) { out.push('## Defensive Calcs', ...defs, ''); }
+      if (offs.length) { out.push('## Offensive Calcs', ...offs, ''); }
+      if (spds.length) { out.push('## Speed Tiers', ...spds, ''); }
+      if (!defs.length && !offs.length && !spds.length) {
+        return 'No calcs checked yet. Tick the checkbox on any calc in Damage Calc DB, Offensive Calc, or Speed Tiers.';
+      }
+      return out.join('\n');
+    }
 
     function loadConcepts() {
       try {
@@ -3188,10 +3246,20 @@
           </div>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
             ${visibleItems.map(({ atk, res, tier }) => {
+              const defName = document.getElementById('def-concept-sprite')?.innerText?.trim() || 'Defender';
+              const defStatTxt = `${hpEv} HP / ${atk.cat === 'Physical' ? defEv + (document.getElementById('def-nat-def').checked ? '+' : '') + ' Def' : spdEv + (document.getElementById('def-nat-spd').checked ? '+' : '') + ' SpD'}`;
+              const defItemTxt = document.getElementById('def-item-effect').value === 'av' ? ' Assault Vest' : '';
+              const modTxt = res.tags.filter(t => !t.endsWith('x')).join(', ');
+              const lineStr = `${atk.label} ${atk.move} vs. ${defStatTxt}${defItemTxt} ${defName}${modTxt ? ' (' + modTxt + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
+              const pinKey = 'def_' + atk.id + '_' + defName;
+              if (pinnedCalcDocs.has(pinKey)) pinnedCalcDocs.set(pinKey, { section: 'def', text: lineStr });
               return `
         <div class="bg-surface-900 border ${tier.cardRing} rounded-xl p-3.5 flex flex-col gap-2.5 transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${tier.cls}">${tier.label}</span>
+            <div class="flex items-center gap-2">
+              <input type="checkbox" data-pin-calc="${pinKey}" data-pin-sec="def" data-pin-line="${escapeHtml(lineStr)}" ${pinnedCalcDocs.has(pinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 cursor-pointer" />
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${tier.cls}">${tier.label}</span>
+            </div>
             <div class="flex items-center gap-2">
               <span class="text-sm font-extrabold text-white">${res.minPct}% – ${res.maxPct}% <span class="text-[11px] font-normal text-slate-400">(${res.minDmg}–${res.maxDmg})</span></span>
               <button type="button" data-del-calc="${atk.id}" class="text-xs text-slate-500 hover:text-rose-400" title="Remove attack">&times;</button>
@@ -3907,10 +3975,29 @@
               const curOffSp = move.cat === 'Physical' ? atkConfig.spAtk : atkConfig.spSpa;
               const curPlusNat = move.cat === 'Physical' ? atkConfig.natAtk : atkConfig.natSpa;
               const savedSp = (ohko && ohko.sp < curOffSp && ohko.plusNat === curPlusNat) ? (curOffSp - ohko.sp) : 0;
+              const atkMonName = POKEMON_MAP[resolveActiveFormId(c, 'off')]?.name || c.title;
+              const defMonName = POKEMON_MAP[defObj.monId]?.name || defObj.monId;
+              const atkSpTxt = move.cat === 'Physical' ? `${atkConfig.spAtk}${atkConfig.natAtk ? '+' : ''} Atk` : `${atkConfig.spSpa}${atkConfig.natSpa ? '+' : ''} SpA`;
+              const atkItemTxt = atkConfig.itemMult === 1.5 ? (move.cat === 'Physical' ? ' Choice Band' : ' Choice Specs') : atkConfig.itemMult === 1.3 ? ' Life Orb' : '';
+              const activeMods = [];
+              if (mod.hh) activeMods.push('Helping Hand');
+              if (mod.reflect && move.cat === 'Physical') activeMods.push('through Reflect');
+              if (mod.lightScreen && move.cat === 'Special') activeMods.push('through Light Screen');
+              if (mod.intimidate && move.cat === 'Physical') activeMods.push('at -1 Atk');
+              if (mod.av && move.cat === 'Special') activeMods.push('vs. Assault Vest');
+              if (mod.weather !== 'none') activeMods.push('in ' + mod.weather);
+              if (mod.terrain !== 'none') activeMods.push('on ' + mod.terrain + ' Terrain');
+              if (mod.crit) activeMods.push('Crit');
+              const offLine = `${atkSpTxt}${atkItemTxt} ${atkMonName} ${move.name} vs. ${defObj.label} ${defMonName}${activeMods.length ? ' (' + activeMods.join(', ') + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
+              const offPinKey = `off_${defObj.id}_${move.name}`;
+              if (pinnedCalcDocs.has(offPinKey)) pinnedCalcDocs.set(offPinKey, { section: 'off', text: offLine });
               return `
               <div class="px-2.5 py-2 rounded-xl bg-surface-800/70 border ${tier.isClose ? 'border-amber-400/50' : 'border-slate-700/80'} space-y-1">
                 <div class="flex items-center justify-between gap-1">
-                  <span class="text-xs font-semibold text-white truncate">${escapeHtml(move.name)}</span>
+                  <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer">
+                    <input type="checkbox" data-pin-calc="${offPinKey}" data-pin-sec="off" data-pin-line="${escapeHtml(offLine)}" ${pinnedCalcDocs.has(offPinKey) ? 'checked' : ''} class="accent-amber-400 shrink-0" />
+                    <span class="text-xs font-semibold text-white truncate">${escapeHtml(move.name)}</span>
+                  </label>
                   <span class="text-[10px] text-slate-400 shrink-0">${res.eff}x</span>
                 </div>
                 <div class="flex items-center justify-between gap-1">
@@ -4232,9 +4319,14 @@
           </span>
         `).join('');
 
+        const mySpdName = document.getElementById('spd-concept-sprite')?.innerText?.trim() || 'Concept';
+        const spdLine = `${myCurrent} Spe (${mySp}${myNat === 1.1 ? '+' : myNat === 0.9 ? '-' : ''} Spe SP) ${mySpdName} vs. ${r.oppSpd} Spe (Base ${r.baseSpe} ${r.tag}) [${r.mons.map(m => m.name).join(', ')}] -- ${diff > 0 ? 'Outspeeds by +' + diff : diff === 0 ? 'Speed Tie' : 'Slower by ' + Math.abs(diff)}${r.outspeed ? ' | Beat by +1: ' + r.outspeed.sp + (r.outspeed.plusNat ? '+' : '') + ' Spe SP' : ''}`;
+        const spdPinKey = `spd_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
+        if (pinnedCalcDocs.has(spdPinKey)) pinnedCalcDocs.set(spdPinKey, { section: 'spd', text: spdLine });
         return `
         <div class="bg-surface-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-line="${escapeHtml(spdLine)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
             <div class="w-14 text-center shrink-0 bg-surface-800/80 border border-slate-700/80 rounded-lg py-1">
               <div class="text-base font-extrabold text-white leading-tight">${r.oppSpd}</div>
               <div class="text-[9px] text-cyan-300 font-semibold">Base ${r.baseSpe}</div>
@@ -4979,6 +5071,42 @@
       });
       document.getElementById('btn-off-species-all').addEventListener('click', () => { excludedOffDefIds.clear(); renderOffenseCalc(); });
       document.getElementById('btn-off-species-none').addEventListener('click', () => { metaDefenders.forEach(d => excludedOffDefIds.add(d.id)); renderOffenseCalc(); });
+
+
+      // Pin Calc Checkboxes (Delegated across Defensive, Offensive, and Speed Tiers)
+      document.addEventListener('change', e => {
+        const chk = e.target.closest('input[data-pin-calc]');
+        if (!chk) return;
+        const key = chk.dataset.pinCalc;
+        if (chk.checked) pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, text: chk.dataset.pinLine });
+        else pinnedCalcDocs.delete(key);
+        updateCalcDocBadge();
+      });
+
+      // Calc Document Export Modal
+      document.getElementById('btn-open-calc-doc').addEventListener('click', () => {
+        document.getElementById('calc-doc-preview').value = buildCalcDocText();
+        document.getElementById('modal-calc-doc').classList.remove('hidden');
+      });
+      document.getElementById('btn-close-calc-doc').addEventListener('click', () => document.getElementById('modal-calc-doc').classList.add('hidden'));
+      document.getElementById('btn-clear-calc-doc').addEventListener('click', () => {
+        pinnedCalcDocs.clear();
+        updateCalcDocBadge();
+        document.getElementById('calc-doc-preview').value = buildCalcDocText();
+        renderCalcDb();
+        renderOffenseCalc();
+        renderSpeedTiers();
+        showToast('Cleared checked calcs');
+      });
+      document.getElementById('btn-copy-calc-doc').addEventListener('click', () => {
+        const ta = document.getElementById('calc-doc-preview');
+        ta.select();
+        try { document.execCommand('copy'); showToast('Copied Calc Document!'); } catch (e) { showToast('Copy failed'); }
+      });
+      document.getElementById('btn-download-calc-doc').addEventListener('click', () => {
+        downloadFile('vgc_reg_md_calc_doc.txt', document.getElementById('calc-doc-preview').value, 'text/plain');
+        showToast('Downloaded Calc Document');
+      });
 
     });
   </script>
