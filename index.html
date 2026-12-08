@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -4303,9 +4302,9 @@
     };
     let spdMultiIds = [];
 
-    function getConceptCurrentSpeed(c, myMod) {
+    function getConceptCurrentSpeed(c, myMod, forceFormId = null) {
       if (!c) return null;
-      const activeId = resolveActiveFormId(c, 'spd');
+      const activeId = forceFormId || resolveActiveFormId(c, 'spd');
       const meta = META_BASE_STATS[activeId];
       if (!meta || !meta.spe) return null;
       const sp = parseConceptSP(c.stats || '');
@@ -4398,7 +4397,7 @@
           <button type="button" data-focus-spd-cid="${e.concept.id}" class="inline-flex items-center gap-1.5 text-left">
             ${e.mon ? getPokemonSpriteHTML(e.mon, 'w-5 h-5') : ''}
             <span class="font-semibold truncate max-w-[140px]">${escapeHtml(e.mon ? e.mon.name : e.concept.title)}</span>
-            <span class="text-[11px] font-extrabold text-cyan-300">${e.speed}</span>
+            <span class="text-[11px] font-extrabold text-cyan-300">${(e.preInfo && e.postInfo && e.preInfo.speed !== e.postInfo.speed) ? `${e.preInfo.speed}→${e.postInfo.speed}` : e.speed}</span>
           </button>
           <button type="button" data-rm-spd-cid="${e.concept.id}" class="text-slate-400 hover:text-rose-400 font-bold ml-0.5">&times;</button>
         </div>`;
@@ -4496,15 +4495,46 @@
               <div style="left: ${myPct.toFixed(2)}%;" class="absolute top-0 bottom-4 w-0.5 bg-cyan-400 z-20 pointer-events-none">
                 <div class="absolute top-2 -translate-x-1/2 px-1.5 py-0.2 rounded bg-cyan-400 text-slate-950 text-[9px] font-extrabold whitespace-nowrap shadow">You: ${myCurrent}</div>
               </div>
-              ${multiEntries.filter(e => !e.isActive && e.speed >= myMin && e.speed <= myMax).map((e, idx) => {
-                const p = toPct(e.speed);
-                return `<div style="left: ${p.toFixed(2)}%; bottom: ${22 + (idx % 3) * 24}px;" title="${escapeHtml(e.concept.title)} (${e.speed} Spe)" class="absolute -translate-x-1/2 z-20 pointer-events-none">
-                  <div class="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/25 border-2 border-emerald-400 shadow-lg backdrop-blur-sm">
-                    ${e.mon ? getPokemonSpriteHTML(e.mon, 'w-5 h-5') : ''}
-                    <span class="text-[9px] font-extrabold text-emerald-200">${e.speed}</span>
-                  </div>
-                </div>`;
-              }).join('')}
+              ${(() => {
+                const dottedNodes = [];
+                multiEntries.forEach(e => {
+                  if (e.preInfo && e.postInfo) {
+                    if (!e.isActive || !megaToggleState.spd) {
+                      if (!e.isActive) dottedNodes.push({ title: e.concept.title + ' (Pre-Mega)', mon: e.preInfo.mon, speed: e.preInfo.speed, isMega: false });
+                    }
+                    if (!e.isActive || megaToggleState.spd === false) {
+                      dottedNodes.push({ title: e.concept.title + ' (Mega)', mon: e.postInfo.mon, speed: e.postInfo.speed, isMega: true });
+                    } else if (!e.isActive) {
+                      dottedNodes.push({ title: e.concept.title + ' (Mega)', mon: e.postInfo.mon, speed: e.postInfo.speed, isMega: true });
+                    } else if (e.isActive && e.preInfo.speed !== e.postInfo.speed) {
+                      // Active concept is Mega ON: also show its Pre-Mega dotted line!
+                      dottedNodes.push({ title: e.concept.title + ' (Pre-Mega)', mon: e.preInfo.mon, speed: e.preInfo.speed, isMega: false });
+                    }
+                  } else if (!e.isActive) {
+                    dottedNodes.push({ title: e.concept.title, mon: e.mon, speed: e.speed, isMega: false });
+                  }
+                });
+                // Deduplicate identical (mon.id, speed)
+                const seen = new Set();
+                return dottedNodes.filter(dn => {
+                  if (dn.speed < myMin || dn.speed > myMax) return false;
+                  const k = (dn.mon?.id || '') + '_' + dn.speed;
+                  if (seen.has(k)) return false;
+                  seen.add(k);
+                  return true;
+                }).map((dn, idx) => {
+                  const p = toPct(dn.speed);
+                  const iconTop = 2 + (idx % 2) * 18;
+                  const lineCls = dn.isMega ? 'border-fuchsia-400/85' : 'border-emerald-400/85';
+                  const pillCls = dn.isMega ? 'border-fuchsia-400 text-fuchsia-300' : 'border-emerald-400 text-emerald-300';
+                  return `<div style="left: ${p.toFixed(2)}%;" title="${escapeHtml(dn.title)} (${dn.speed} Spe)" class="absolute top-3 bottom-5 border-l-2 border-dotted ${lineCls} z-20 pointer-events-none">
+                    <div style="top: ${iconTop - 14}px;" class="absolute -translate-x-1/2 flex items-center gap-0.5 px-1 py-0.5 rounded-full bg-surface-900/95 border ${pillCls} shadow-lg">
+                      ${dn.mon ? getPokemonSpriteHTML(dn.mon, 'w-5 h-5') : ''}
+                      <span class="text-[9px] font-extrabold pr-0.5">${dn.speed}${dn.isMega ? 'M' : ''}</span>
+                    </div>
+                  </div>`;
+                }).join('');
+              })()}
               ${nodesHtml || `<div class="h-full flex items-center justify-center text-xs text-slate-500">No Max +Spe or Max Neutral tiers inside ${myMin}–${myMax}</div>`}
             </div>
           </div>
@@ -4595,12 +4625,29 @@
       const myMaxNeutral = calcSpeed50(myBase, 32, 1.0, false, myMod);
       const activeCid = document.getElementById('spd-concept-select').value;
       const multiEntries = spdMultiIds.map(id => {
-        if (id === activeCid) {
-          const c = concepts.find(x => x.id === id);
-          return c ? { concept: c, mon: POKEMON_MAP[resolveActiveFormId(c, 'spd')], speed: myCurrent, isActive: true } : null;
+        const c = concepts.find(x => x.id === id);
+        if (!c) return null;
+        const pair = getMegaPair(c);
+        const isActive = id === activeCid;
+        const activeForm = resolveActiveFormId(c, 'spd');
+        const mainSpeed = isActive ? myCurrent : (getConceptCurrentSpeed(c, myMod, activeForm)?.speed ?? null);
+        if (mainSpeed === null) return null;
+
+        let preInfo = null, postInfo = null;
+        if (pair.hasMega) {
+          const baseMeta = META_BASE_STATS[pair.baseId];
+          const megaMeta = META_BASE_STATS[pair.megaId];
+          if (isActive) {
+            if (baseMeta?.spe) preInfo = { mon: POKEMON_MAP[pair.baseId], speed: calcSpeed50(baseMeta.spe, mySp, myNat, zeroIv, myMod), isMega: false };
+            if (megaMeta?.spe) postInfo = { mon: POKEMON_MAP[pair.megaId], speed: calcSpeed50(megaMeta.spe, mySp, myNat, zeroIv, myMod), isMega: true };
+          } else {
+            const p1 = getConceptCurrentSpeed(c, myMod, pair.baseId);
+            const p2 = getConceptCurrentSpeed(c, myMod, pair.megaId);
+            if (p1) preInfo = { mon: p1.mon, speed: p1.speed, isMega: false };
+            if (p2) postInfo = { mon: p2.mon, speed: p2.speed, isMega: true };
+          }
         }
-        const info = getConceptCurrentSpeed(concepts.find(x => x.id === id), myMod);
-        return info ? { ...info, isActive: false } : null;
+        return { concept: c, mon: POKEMON_MAP[activeForm], speed: mainSpeed, isActive, preInfo, postInfo };
       }).filter(Boolean);
       renderSpdMultiChips(multiEntries, activeCid);
       renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMax, multiEntries);
