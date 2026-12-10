@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -113,6 +113,7 @@
             Import JSON
             <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
           </label>
+          <button id="btn-import-sets-concept" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition">Import Sets</button>
           <button id="btn-backup-modal" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-xs font-semibold text-cyan-300 transition">Copy / Paste Backup</button>
         </div>
       </div>
@@ -159,7 +160,10 @@
             <h2 class="text-sm sm:text-base font-bold text-white">Concept Defender vs. Expected Format Attacks</h2>
             <p class="text-xs text-slate-400">Pick a Pokémon from your concepts, tune its EVs &amp; field conditions, and see all damage rolls with automatic type effectiveness</p>
           </div>
-          <button id="btn-open-add-attack" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">+ Add Expected Attack</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-import-sets-def" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-semibold transition">Import Sets</button>
+            <button id="btn-open-add-attack" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">+ Add Expected Attack</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -317,7 +321,7 @@
             <button id="btn-def-species-none" type="button" class="text-slate-400 hover:underline text-[11px]">Clear</button>
           </div>
         </div>
-        <div id="def-species-checks" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto"></div>
+        <div id="def-species-checks" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-0.5"></div>
       </div>
 
       <!-- Expected Attacks Results Grid -->
@@ -410,6 +414,7 @@
           <button id="btn-delete-team" type="button" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">Delete Team</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-import-team" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">Import Team</button>
           <button id="btn-copy-showdown" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Showdown Paste</button>
           <button id="btn-export-team-md" type="button" class="px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs font-medium text-slate-200 transition">Export Team .md</button>
         </div>
@@ -498,7 +503,10 @@
             <h2 class="text-sm sm:text-base font-bold text-white">Offensive Damage Calculator (All 4 Moves vs. Metagame)</h2>
             <p class="text-xs text-slate-400">Select an attacker from your concepts and test all 4 moves against Reg M-D defenders with per-calc modifier toggles</p>
           </div>
-          <button id="btn-add-meta-def" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">+ Add Meta Defender</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-import-sets-off" type="button" class="px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/35 text-cyan-300 text-xs font-semibold transition">Import Sets</button>
+            <button id="btn-add-meta-def" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">+ Add Meta Defender</button>
+          </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -597,7 +605,7 @@
               <button id="btn-off-species-none" type="button" class="text-slate-400 hover:underline text-[11px]">Clear</button>
             </div>
           </div>
-          <div id="off-species-checks" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto"></div>
+          <div id="off-species-checks" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-0.5"></div>
         </div>
       </div>
 
@@ -705,7 +713,7 @@
               <button id="btn-spd-species-none" type="button" class="text-slate-400 hover:underline text-[11px]">Clear</button>
             </div>
           </div>
-          <div id="spd-species-checks" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto"></div>
+          <div id="spd-species-checks" class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-0.5"></div>
         </div>
       </div>
 
@@ -987,6 +995,40 @@
           <button id="btn-copy-calc-doc" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Text</button>
           <button id="btn-download-calc-doc" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">Download .txt</button>
           <button id="btn-download-calc-png" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download Image (.png)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORT POKÉPASTE / SHOWDOWN MODAL -->
+  <div id="modal-import-paste" class="hidden fixed inset-0 z-[76] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-surface-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 id="import-paste-title" class="text-base font-bold text-white">Import Showdown / PokéPaste Sets</h3>
+          <p id="import-paste-subtitle" class="text-xs text-slate-400">Paste one or multiple Pokémon sets in Showdown export format, or fetch a pokepast.es link.</p>
+        </div>
+        <button id="btn-close-import-paste" type="button" class="text-slate-400 hover:text-white text-lg px-1">&times;</button>
+      </div>
+
+      <div id="import-paste-team-name-wrap" class="hidden">
+        <label class="block text-[11px] font-semibold text-slate-300 mb-1">New Team Name</label>
+        <input id="import-paste-team-name" type="text" placeholder="e.g., Reg M-D Sun Balance" class="w-full px-3 py-2 rounded-xl bg-surface-800 border border-slate-700 text-xs sm:text-sm text-white focus:outline-none focus:border-cyan-400" />
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="import-paste-url" type="url" placeholder="https://pokepast.es/..." class="flex-1 px-3 py-2 rounded-xl bg-surface-800 border border-slate-700 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+        <button id="btn-fetch-pokepaste" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs font-semibold text-cyan-300 transition shrink-0">Fetch PokéPaste</button>
+      </div>
+      <div id="import-paste-status" class="hidden text-xs px-3 py-2 rounded-lg border"></div>
+
+      <textarea id="import-paste-text" rows="11" placeholder="Heatran @ Choice Specs&#10;Ability: Flash Fire&#10;EVs: 32 HP / 32 SpA / 2 SpD&#10;Modest Nature&#10;- Heat Wave&#10;- Earth Power&#10;- Flash Cannon&#10;- Protect&#10;&#10;Incineroar @ Sitrus Berry&#10;Ability: Intimidate&#10;..." class="w-full flex-1 px-3.5 py-2.5 rounded-xl bg-surface-950 border border-slate-700 text-xs font-mono text-slate-100 placeholder-slate-600 focus:outline-none focus:border-cyan-400"></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="import-paste-detected" class="text-xs text-slate-400">0 sets detected</span>
+        <div class="flex items-center gap-2">
+          <button id="btn-cancel-import-paste" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 text-xs text-slate-300 font-semibold">Cancel</button>
+          <button id="btn-confirm-import-paste" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Import Sets</button>
         </div>
       </div>
     </div>
@@ -1563,298 +1605,130 @@
 
     const SAMPLE_CONCEPTS = [
       {
-        id: 'sample-cb-arcanine-hisui',
-        title: 'Sample: Choice Band Hisuian Arcanine',
+        id: 'tpl-froslass-mega',
+        title: 'Modest Mega Froslass (Aurora Veil)',
         status: 'Core',
-        pokemonId: 'arcanine-hisui',
-        itemId: 'choice-band',
-        ability: 'Rock Head / Intimidate',
-        nature: 'Adamant / Jolly',
-        stats: '2 HP / 32+ Atk / 32 Spe (or bulky 20 HP / 32+ Atk / 14 Spe)',
-        speedTier: 'Outspeed base 85-90s; check 4x Ground & Water calcs when dropping Speed for HP',
-        moves: ['Head Smash', 'Extreme Speed', 'Flare Blitz', 'Rock Slide'],
-        synergyIds: ['rillaboom', 'whimsicott', 'sinistcha'],
-        synergyNotes: 'Whimsicott Tailwind lets Adamant CB nuke faster threats; Rillaboom covers Ground & Water.',
-        goodVsIds: ['incineroar', 'charizard-megay', 'volcarona', 'dragonite'],
-        goodVsNotes: 'Rock Head + Choice Band Head Smash & Flare Blitz OHKO most non-resists.',
-        badVsIds: ['heatran', 'garchomp', 'palafin'],
-        badVsNotes: '4x weak to Ground and Water — protect positioning with Fake Out or Tailwind.',
-        gameplanNotes: 'Lead with Tailwind or bring in mid-game to trade KOs; Extreme Speed picks off Sash/low HP.',
-        notes: 'Sample entry — Choice Band is newly legal in Reg M-D.',
-        updatedAt: Date.now() - 1800000
+        pokemonId: 'froslass-mega',
+        itemId: 'froslassite',
+        ability: 'Snow Warning',
+        nature: 'Modest',
+        stats: '2 HP / 32+ SpA / 32 Spe',
+        speedTier: 'Base 120 Spe (172 at 32 Spe) — fast Snow + Aurora Veil & 100% accurate Blizzard',
+        moves: ['Blizzard', 'Shadow Ball', 'Aurora Veil', 'Protect'],
+        synergyIds: ['incineroar', 'heatran', 'rillaboom'],
+        synergyNotes: 'Snow Warning sets instant Snow for Aurora Veil and 100% accurate Blizzard; Incineroar & Heatran pivot against Steel/Fire.',
+        goodVsIds: ['garchomp', 'salamence-mega', 'rillaboom', 'whimsicott'],
+        goodVsNotes: '140 SpA Modest Blizzard + Shadow Ball pressures Dragons, Grass, and Ghosts while setting screens.',
+        badVsIds: ['heatran', 'kingambit', 'incineroar'],
+        badVsNotes: 'Vulnerable to Sucker Punch, Fire, and Steel attacks.',
+        gameplanNotes: 'Lead with Fake Out support to click Aurora Veil or nuke with spread Blizzard.',
+        notes: 'Mega Stone: Froslassite · Snow Warning + Aurora Veil.',
+        updatedAt: 1733700000000
       },
       {
-        id: 'sample-av-basculegion',
-        title: 'Sample: Assault Vest Basculegion (Male)',
-        status: 'Testing',
-        pokemonId: 'basculegion',
-        itemId: 'assault-vest',
-        ability: 'Adaptability / Swift Swim',
-        nature: 'Adamant / Brave',
-        stats: '32 HP / 32+ Atk / 2 SpD (or 22 HP / 32+ Atk / 10 SpD)',
-        speedTier: 'Slow bulky TR/Tailwind pivot, or Swift Swim Speed benchmark under Rain',
-        moves: ['Wave Crash', 'Last Respects', 'Aqua Jet', 'Flip Turn'],
-        synergyIds: ['pelipper', 'politoed', 'rillaboom'],
-        synergyNotes: 'Rain boosts Wave Crash & Aqua Jet; Rillaboom provides Grassy Terrain healing to offset Wave Crash recoil.',
-        goodVsIds: ['arcanine-hisui', 'heatran', 'gholdengo', 'incineroar'],
-        goodVsNotes: '120 base HP + Assault Vest lets it tank special hits and fire back with Adaptability STABs.',
-        badVsIds: ['regieleki', 'hydrapple', 'kingambit'],
-        badVsNotes: 'Watch out for Sucker Punch from Kingambit and strong Grass/Electric coverage.',
-        gameplanNotes: 'Pivot in with Flip Turn or clean up late-game with boosted Last Respects.',
-        notes: 'Sample entry — Assault Vest is newly legal in Reg M-D.',
-        updatedAt: Date.now() - 900000
-      },
-      {
-        id: 'tpl-sash-whimsicott',
-        title: 'Template: Focus Sash Whimsicott',
+        id: 'tpl-regieleki',
+        title: 'Focus Sash Regieleki',
         status: 'Core',
-        pokemonId: 'whimsicott',
+        pokemonId: 'regieleki',
         itemId: 'focus-sash',
-        ability: 'Prankster',
+        ability: 'Transistor',
         nature: 'Timid',
         stats: '2 HP / 32 SpA / 32+ Spe',
-        speedTier: 'Max Speed Timid to beat opposing Prankster Taunt / Whimsicott',
-        moves: ['Moonblast', 'Tailwind', 'Encore', 'Protect'],
-        synergyIds: ['arcanine-hisui', 'regidrago', 'heatran'],
-        synergyNotes: 'Sets Tailwind for slow/mid-speed wallbreakers and locks Protect/setup with Prankster Encore.',
-        goodVsIds: ['salamence-mega', 'regidrago', 'sneasler'],
-        goodVsNotes: 'Sash guarantees Tailwind goes up; Moonblast pressures Dragon/Fighting threats.',
-        badVsIds: ['incineroar', 'rillaboom', 'gholdengo'],
-        badVsNotes: 'Fake Out breaks Focus Sash; Gholdengo blocks Prankster status moves.',
-        gameplanNotes: 'Lead to establish Tailwind turn 1 and punish Protect with Encore.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 800000
+        speedTier: 'Base 200 Spe (277 at 32+ Spe) — outspeeds almost everything unboosted',
+        moves: ['Thunderbolt', 'Electroweb', 'Volt Switch', 'Protect'],
+        synergyIds: ['froslass-mega', 'sneasler', 'heatran'],
+        synergyNotes: 'Electroweb speed control lets Modest Froslass and Heatran move first.',
+        goodVsIds: ['basculegion', 'pelipper', 'primarina', 'charizard-megay'],
+        goodVsNotes: 'Transistor Electric attacks threaten Water and Flying cores.',
+        badVsIds: ['garchomp', 'rillaboom', 'raichu-megay'],
+        badVsNotes: 'Ground-types and Lightning Rod block Electric STAB.',
+        gameplanNotes: 'Use Electroweb for speed control and Volt Switch to preserve Focus Sash.',
+        notes: 'Focus Sash guarantees 2 actions into faster Tailwind or priority.',
+        updatedAt: 1733700000000
       },
       {
-        id: 'tpl-gs-sneasler',
-        title: 'Template: Grassy Seed Swords Dance Sneasler',
-        status: 'Core',
-        pokemonId: 'sneasler',
-        itemId: 'grassy-seed',
-        ability: 'Unburden',
-        nature: 'Adamant / Jolly',
-        stats: '14 HP / 32+ Atk / 4 Def / 16 Spe',
-        speedTier: 'Outspeeds max-speed threats after Unburden triggers on Grassy Terrain',
-        moves: ['Close Combat', 'Dire Claw', 'Swords Dance', 'Protect'],
-        synergyIds: ['rillaboom', 'incineroar', 'heatran'],
-        synergyNotes: 'Requires Rillaboom to set Grassy Terrain immediately for +1 Def and 2x Unburden Speed.',
-        goodVsIds: ['incineroar', 'kingambit', 'archaludon', 'whimsicott'],
-        goodVsNotes: 'At +2 Atk, Close Combat and Dire Claw shred bulky Dark/Steel/Fairy cores.',
-        badVsIds: ['gholdengo', 'salamence-mega', 'indeedee-f'],
-        badVsNotes: 'Psychic Terrain overrides Grassy Terrain and blocks Unburden trigger if lead wrong.',
-        gameplanNotes: 'Lead alongside Rillaboom; Protect or Swords Dance turn 1 then sweep.',
-        notes: 'Template concept — Dire Claw / Gunk Shot / Rock Slide flex options.',
-        updatedAt: Date.now() - 750000
-      },
-      {
-        id: 'tpl-av-rillaboom',
-        title: 'Template: Assault Vest Rillaboom',
-        status: 'Core',
-        pokemonId: 'rillaboom',
-        itemId: 'assault-vest',
-        ability: 'Grassy Surge',
-        nature: 'Adamant',
-        stats: '32 HP / 16+ Atk / 2 Def / 16 SpD',
-        speedTier: 'Bulky pivot; outspeeds uninvested base 85s or creeps Incineroar',
-        moves: ['Wood Hammer', 'Grassy Glide', 'High Horsepower', 'Fake Out'],
-        synergyIds: ['sneasler', 'heatran', 'basculegion', 'incineroar'],
-        synergyNotes: 'Sets Grassy Terrain for Sneasler, weakens Earthquake for Heatran, and heals Wave Crash recoil.',
-        goodVsIds: ['basculegion', 'regieleki', 'tatsugiri-mega'],
-        goodVsNotes: 'Assault Vest + Grassy Terrain lets it tank special hits and snipe frail threats with Grassy Glide.',
-        badVsIds: ['charizard-megay', 'salamence-mega', 'incineroar'],
-        badVsNotes: 'Intimidate and Flying/Fire megas force it to pivot out.',
-        gameplanNotes: 'Fake Out + Grassy Terrain control; pivot carefully to win terrain wars.',
-        notes: 'Template concept — U-turn is a flex option over High Horsepower.',
-        updatedAt: Date.now() - 700000
-      },
-      {
-        id: 'tpl-mega-tatsugiri',
-        title: 'Template: Storm Drain Mega Tatsugiri',
-        status: 'Testing',
-        pokemonId: 'tatsugiri-mega',
-        itemId: 'tatsugirinite',
-        ability: 'Storm Drain',
-        nature: 'Modest / Timid',
-        stats: '4 HP / 32+ SpA / 30 Spe',
-        speedTier: 'Outspeeds base 100s; Storm Drain redirects Water moves before Mega Evolving',
-        moves: ['Draco Meteor', 'Muddy Water', 'Icy Wind', 'Protect'],
-        synergyIds: ['heatran', 'arcanine-hisui', 'incineroar'],
-        synergyNotes: 'Storm Drain protects Fire partners from Water attacks and grants +1 SpA.',
-        goodVsIds: ['arcanine-hisui', 'basculegion', 'salamence-mega'],
-        goodVsNotes: 'Punishes Rain/Water leads and threatens Dragons with Draco Meteor / Icy Wind.',
-        badVsIds: ['rillaboom', 'gardevoir-mega', 'whimsicott'],
-        badVsNotes: 'Frail to Fairy and Grass priority.',
-        gameplanNotes: 'Use Storm Drain redirection early, then Mega Evolve for huge SpA spread pressure.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 650000
-      },
-      {
-        id: 'tpl-shuca-heatran',
-        title: 'Template: Shuca Berry Heatran',
+        id: 'tpl-heatran',
+        title: 'Shuca Berry Heatran',
         status: 'Core',
         pokemonId: 'heatran',
         itemId: 'shuca-berry',
         ability: 'Flash Fire',
         nature: 'Modest',
         stats: '32 HP / 32+ SpA / 2 SpD',
-        speedTier: 'Bulky special attacker; Shuca Berry lets it survive 4x Ground hits',
+        speedTier: 'Base 77 Spe — functions well in Tailwind or mid-speed balance',
         moves: ['Heat Wave', 'Earth Power', 'Flash Cannon', 'Protect'],
-        synergyIds: ['rillaboom', 'whimsicott', 'tatsugiri-mega'],
-        synergyNotes: 'Grassy Terrain + Shuca Berry lets Heatran stay in against Ground attackers and trade back.',
-        goodVsIds: ['gholdengo', 'incineroar', 'kingambit', 'arcanine-hisui'],
-        goodVsNotes: 'Earth Power OHKOs opposing Heatran and Hisuian Arcanine; Heat Wave pressures Steels.',
-        badVsIds: ['basculegion', 'sneasler'],
-        badVsNotes: 'Watch out for Fighting and Water STABs.',
-        gameplanNotes: 'Anchor Fire/Steel/Grass core and bait Ground moves with Shuca Berry.',
-        notes: 'Template concept — Magma Storm / Heavy Slam are viable flex moves.',
-        updatedAt: Date.now() - 600000
+        synergyIds: ['rillaboom', 'froslass-mega', 'incineroar'],
+        synergyNotes: 'Grassy Terrain + Shuca Berry halves Ground damage twice over.',
+        goodVsIds: ['whimsicott', 'gholdengo', 'froslass-mega', 'charizard-megay'],
+        goodVsNotes: 'Flash Fire walls opposing Fire moves; Steel/Fire STAB threatens Fairies and Steels.',
+        badVsIds: ['basculegion', 'sneasler', 'garchomp'],
+        badVsNotes: 'Watch out for Close Combat and Water-type attacks.',
+        gameplanNotes: 'Anchor midgame positioning with Flash Fire + Shuca Berry.',
+        notes: 'Shuca Berry turns 4x Ground hits into survivable rolls.',
+        updatedAt: 1733700000000
       },
       {
-        id: 'tpl-mirror-incin',
-        title: 'Template: Mirror Herb Incineroar',
-        status: 'Testing',
-        pokemonId: 'incineroar',
-        itemId: 'mirror-herb',
-        ability: 'Intimidate',
-        nature: 'Careful / Impish / Adamant',
-        stats: '32 HP / 4 Atk / 14 Def / 16+ SpD',
-        speedTier: 'Slow pivot for Parting Shot; copies opposing Swords Dance / Weakness Policy boosts',
-        moves: ['Fake Out', 'Flare Blitz', 'Knock Off', 'Parting Shot'],
-        synergyIds: ['rillaboom', 'sneasler', 'regidrago'],
-        synergyNotes: 'Intimidate + Fake Out buys turns; Mirror Herb punishes setup sweepers.',
-        goodVsIds: ['sneasler', 'kingambit', 'gholdengo'],
-        goodVsNotes: 'Copies Swords Dance / Nasty Plot / Defiant boosts and threatens back with STABs.',
-        badVsIds: ['basculegion', 'arcanine-hisui', 'terrakion'],
-        badVsNotes: 'Weak to Water, Rock, and Fighting wallbreakers.',
-        gameplanNotes: 'Cycle Intimidate with Parting Shot; keep Mirror Herb intact for setup matchups.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 550000
-      },
-      {
-        id: 'tpl-mega-raichu-y',
-        title: 'Template: Standard Mega Raichu Y',
-        status: 'Testing',
-        pokemonId: 'raichu-megay',
-        itemId: 'raichunite-y',
-        ability: 'Lightning Rod / No Guard',
-        nature: 'Timid / Modest',
-        stats: '2 HP / 32 SpA / 32+ Spe',
-        speedTier: '130 base Speed outspeeds almost the entire unboosted metagame',
-        moves: ['Thunder', 'Volt Switch', 'Fake Out', 'Protect'],
-        synergyIds: ['basculegion', 'pelipper', 'incineroar'],
-        synergyNotes: 'Lightning Rod absorbs Electric moves pre-Mega; No Guard makes 110 BP Thunder 100% accurate.',
-        goodVsIds: ['basculegion', 'charizard-megay', 'primarina'],
-        goodVsNotes: 'Massive 160 SpA No Guard Thunder nukes Water and Flying targets.',
-        badVsIds: ['garchomp', 'rillaboom', 'excadrill'],
-        badVsNotes: 'Very frail (60 HP / 55 Def) and walled by Ground-types.',
-        gameplanNotes: 'Fake Out pre-Mega for free positioning, then Mega Evolve to fire No Guard Thunders.',
-        notes: 'Template concept — Thunderbolt / Surf are flex options.',
-        updatedAt: Date.now() - 500000
-      },
-      {
-        id: 'tpl-mega-salamence',
-        title: 'Template: Standard Mega Salamence',
+        id: 'tpl-rillaboom',
+        title: 'Assault Vest Rillaboom',
         status: 'Core',
-        pokemonId: 'salamence-mega',
-        itemId: 'salamencite',
-        ability: 'Intimidate / Aerilate',
-        nature: 'Timid / Modest / Naive',
-        stats: '2 HP / 32 SpA / 32+ Spe',
-        speedTier: '120 base Speed; Intimidate pre-Mega then Aerilate Hyper Voice spread',
-        moves: ['Hyper Voice', 'Draco Meteor', 'Tailwind', 'Protect'],
-        synergyIds: ['heatran', 'kingambit', 'incineroar'],
-        synergyNotes: 'Heatran and Kingambit cover Ice, Fairy, and Rock weaknesses cleanly.',
-        goodVsIds: ['rillaboom', 'sneasler', 'whimsicott'],
-        goodVsNotes: 'Aerilate Hyper Voice hits both foes hard through Substitutes.',
-        badVsIds: ['froslass-mega', 'regieleki', 'gardevoir-mega'],
-        badVsNotes: '4x weak to Ice and outsped by Regieleki / Mega Raichu Y.',
-        gameplanNotes: 'Lead for Intimidate + Tailwind or Aerilate Hyper Voice pressure.',
-        notes: 'Template concept — Double-Edge / Flamethrower flex options.',
-        updatedAt: Date.now() - 450000
-      },
-      {
-        id: 'tpl-mega-froslass',
-        title: 'Template: Modest Mega Froslass',
-        status: 'Testing',
-        pokemonId: 'froslass-mega',
-        itemId: 'froslassite',
-        ability: 'Snow Warning',
-        nature: 'Modest',
-        stats: '2 HP / 32+ SpA / 32 Spe',
-        speedTier: '120 base Speed; Snow Warning grants 100% Blizzard and +50% Def in Snow',
-        moves: ['Blizzard', 'Shadow Ball', 'Icy Wind', 'Protect'],
+        pokemonId: 'rillaboom',
+        itemId: 'assault-vest',
+        ability: 'Grassy Surge',
+        nature: 'Adamant',
+        stats: '32 HP / 16+ Atk / 2 Def / 16 SpD',
+        speedTier: 'Base 85 Spe — Fake Out & Grassy Glide priority bypass speed',
+        moves: ['Grassy Glide', 'Wood Hammer', 'High Horsepower', 'Fake Out'],
         synergyIds: ['sneasler', 'heatran', 'incineroar'],
-        synergyNotes: 'Threatens Dragons/Grass/Ghosts while Fake Out partners cover its Rock/Dark/Fire weaknesses.',
-        goodVsIds: ['salamence-mega', 'garchomp', 'gholdengo', 'rillaboom'],
-        goodVsNotes: '140 SpA Snow Warning Blizzard wrecks Dragon & Grass cores.',
-        badVsIds: ['kingambit', 'incineroar', 'heatran'],
-        badVsNotes: 'Vulnerable to Sucker Punch, Fire, and Steel attacks.',
-        gameplanNotes: 'Mega Evolve to overwrite opposing Sun/Rain with Snow and spam Blizzard.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 400000
+        synergyNotes: 'Grassy Surge triggers Sneasler Grassy Seed + Unburden and weakens Earthquake for Heatran & Incineroar.',
+        goodVsIds: ['basculegion', 'primarina', 'raichu-megay', 'tyranitar'],
+        goodVsNotes: 'Eats special hits with AV and threatens Water/Ground threats.',
+        badVsIds: ['charizard-megay', 'salamence-mega', 'froslass-mega'],
+        badVsNotes: 'Flying, Fire, and Ice attackers punish Rillaboom.',
+        gameplanNotes: 'Cycle Fake Out, Grassy Terrain recovery, and Grassy Glide priority.',
+        notes: 'Core Grassy Surge enabler for Sneasler and Heatran.',
+        updatedAt: 1733700000000
       },
       {
-        id: 'tpl-sash-regieleki',
-        title: 'Template: Focus Sash Regieleki',
+        id: 'tpl-sneasler',
+        title: 'Grassy Seed Sneasler',
         status: 'Core',
-        pokemonId: 'regieleki',
-        itemId: 'focus-sash',
-        ability: 'Transistor',
-        nature: 'Timid / Modest',
-        stats: '2 HP / 32 SpA / 32+ Spe',
-        speedTier: '200 base Speed — fastest unboosted Pokémon in Reg M-D',
-        moves: ['Thunderbolt', 'Electroweb', 'Volt Switch', 'Protect'],
-        synergyIds: ['regidrago', 'arcanine-hisui', 'basculegion'],
-        synergyNotes: 'Electroweb speed control lets slower wallbreakers move first.',
-        goodVsIds: ['basculegion', 'salamence-mega', 'froslass-mega', 'primarina'],
-        goodVsNotes: 'Outspeeds and heavily pressures Water, Flying, and frail Megas.',
-        badVsIds: ['garchomp', 'excadrill', 'rillaboom'],
-        badVsNotes: 'Ground-types completely wall Electric moves; Fake Out breaks Sash.',
-        gameplanNotes: 'Lead for guaranteed Electroweb speed control or Volt Switch positioning.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 350000
+        pokemonId: 'sneasler',
+        itemId: 'grassy-seed',
+        ability: 'Unburden',
+        nature: 'Adamant',
+        stats: '14 HP / 32+ Atk / 4 Def / 16 Spe',
+        speedTier: 'Base 120 Spe — hits 320+ Spe after Unburden trigger',
+        moves: ['Close Combat', 'Dire Claw', 'Acrobatics', 'Protect'],
+        synergyIds: ['rillaboom', 'incineroar', 'froslass-mega'],
+        synergyNotes: 'Switch or lead alongside Rillaboom for instant +1 Def & 2x Speed.',
+        goodVsIds: ['incineroar', 'kingambit', 'heatran', 'rillaboom'],
+        goodVsNotes: 'Outspeeds Tailwind & Scarf threats after Unburden and threatens OHKOs.',
+        badVsIds: ['gholdengo', 'salamence-mega', 'farigiraf'],
+        badVsNotes: 'Ghost/Psychic/Flying checks and Armor Tail priority denial.',
+        gameplanNotes: 'Trigger Grassy Seed early or clean up late game once Ghost checks are chipped.',
+        notes: 'Grassy Seed + Unburden + Acrobatics (110 BP).',
+        updatedAt: 1733700000000
       },
       {
-        id: 'tpl-df-regidrago',
-        title: 'Template: Dragon Fang Timid Regidrago',
-        status: 'Core',
-        pokemonId: 'regidrago',
-        itemId: 'dragon-fang',
-        ability: "Dragon's Maw",
-        nature: 'Timid',
-        stats: '2 HP / 32 SpA / 32+ Spe',
-        speedTier: 'Timid 32+ Spe hits max Speed for Tailwind / Electroweb sweep',
-        moves: ['Dragon Energy', 'Draco Meteor', 'Earth Power', 'Protect'],
-        synergyIds: ['whimsicott', 'regieleki', 'heatran'],
-        synergyNotes: 'Whimsicott Tailwind or Regieleki Electroweb enables full-HP Dragon Energy nukes.',
-        goodVsIds: ['basculegion', 'incineroar', 'arcanine-hisui'],
-        goodVsNotes: "Dragon's Maw + Dragon Fang 150 BP Dragon Energy blows through neutral targets.",
-        badVsIds: ['whimsicott', 'gardevoir-mega', 'froslass-mega'],
-        badVsNotes: 'Fairy-types are immune to Dragon Energy; needs Steel/Fire partners.',
-        gameplanNotes: 'Preserve HP and fire Dragon Energy under Tailwind or speed control.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 300000
-      },
-      {
-        id: 'tpl-sitrus-incin',
-        title: 'Template: Sitrus Berry Incineroar',
+        id: 'tpl-incineroar',
+        title: 'Sitrus Berry Incineroar',
         status: 'Core',
         pokemonId: 'incineroar',
         itemId: 'sitrus-berry',
         ability: 'Intimidate',
-        nature: 'Careful / Impish',
+        nature: 'Careful',
         stats: '32 HP / 16 Def / 18+ SpD',
-        speedTier: 'Standard bulky support pivot',
+        speedTier: 'Base 60 Spe — slow Parting Shot pivots teammates safely',
         moves: ['Fake Out', 'Flare Blitz', 'Knock Off', 'Parting Shot'],
-        synergyIds: ['rillaboom', 'salamence-mega', 'basculegion'],
-        synergyNotes: 'Classic Intimidate + Fake Out + Parting Shot backbone for any balance core.',
-        goodVsIds: ['gholdengo', 'froslass-mega', 'whimsicott', 'rillaboom'],
-        goodVsNotes: 'Sitrus Berry extends longevity across multiple switch-ins.',
-        badVsIds: ['basculegion', 'sneasler', 'arcanine-hisui'],
-        badVsNotes: 'Weak to Water, Fighting, and Rock attacks.',
-        gameplanNotes: 'Pivot in and out to cycle Intimidate and remove items with Knock Off.',
-        notes: 'Template concept.',
-        updatedAt: Date.now() - 250000
+        synergyIds: ['rillaboom', 'froslass-mega', 'heatran'],
+        synergyNotes: 'Double Fake Out + Intimidate + Aurora Veil makes the whole team super durable.',
+        goodVsIds: ['gholdengo', 'froslass-mega', 'rillaboom', 'kingambit'],
+        goodVsNotes: 'Checks Steel, Ghost, and Grass threats while cycling Intimidate.',
+        badVsIds: ['basculegion', 'sneasler', 'garchomp'],
+        badVsNotes: 'Weak to Fighting, Water, and Ground.',
+        gameplanNotes: 'Lead or pivot in to soften physical threats and buy turns for Aurora Veil / Unburden.',
+        notes: 'Standard defensive Sitrus Berry pivot.',
+        updatedAt: 1733700000000
       }
     ];
 
@@ -2235,9 +2109,13 @@
               localStorage.setItem('vgc_reg_md_tpl_pack_v1', '1');
               saveConcepts();
             }
-            if (!localStorage.getItem('vgc_reg_md_rm_s1_s2')) {
-              concepts = concepts.filter(c => c.id !== 'sample-1' && c.id !== 'sample-2');
-              localStorage.setItem('vgc_reg_md_rm_s1_s2', '1');
+            if (!localStorage.getItem('vgc_reg_md_tpl_reset_v2')) {
+              const keepIds = new Set(SAMPLE_CONCEPTS.map(t => t.id));
+              concepts = concepts.filter(c => (!c.id.startsWith('sample-') && !c.id.startsWith('tpl-')) || keepIds.has(c.id));
+              SAMPLE_CONCEPTS.slice().reverse().forEach(tpl => {
+                if (!concepts.some(c => c.id === tpl.id)) concepts.unshift(JSON.parse(JSON.stringify(tpl)));
+              });
+              localStorage.setItem('vgc_reg_md_tpl_reset_v2', '1');
               saveConcepts();
             }
             return;
@@ -2801,6 +2679,7 @@
       ['Flip Turn', 'Water', 'Physical', 60, false],
       // Electric
       ['Thunderbolt', 'Electric', 'Special', 90, false],
+      ['Zap Cannon', 'Electric', 'Special', 120, false],
       ['Thunder', 'Electric', 'Special', 110, false],
       ['Discharge', 'Electric', 'Special', 80, true],
       ['Volt Switch', 'Electric', 'Special', 70, false],
@@ -2954,99 +2833,130 @@
     const MOVE_MAP = Object.fromEntries(MOVE_LIST.map(m => [m.id, m]));
 
     const META_BASE_STATS = {
-      'heatran-mega': { hp: 91, atk: 120, def: 106, spa: 175, spd: 141, spe: 67, types: ['Fire', 'Steel'] },
-      'heatran': { hp: 91, atk: 90, def: 106, spa: 130, spd: 106, spe: 77, types: ['Fire', 'Steel'] },
-      'archaludon': { hp: 90, atk: 105, def: 130, spa: 125, spd: 65, spe: 85, types: ['Steel', 'Dragon'] },
-      'lucario-mega': { hp: 70, atk: 145, def: 88, spa: 140, spd: 70, spe: 112, types: ['Fighting', 'Steel'] },
-      'charizard-megay': { hp: 78, atk: 104, def: 78, spa: 159, spd: 115, spe: 100, types: ['Fire', 'Flying'] },
-      'gholdengo': { hp: 87, atk: 60, def: 95, spa: 133, spd: 91, spe: 84, types: ['Steel', 'Ghost'] },
-      'incineroar': { hp: 95, atk: 115, def: 90, spa: 80, spd: 90, spe: 60, types: ['Fire', 'Dark'] },
+      // Top Reg M-D Usage (55+ Pokémon & Megas)
       'rillaboom': { hp: 100, atk: 125, def: 90, spa: 60, spd: 70, spe: 85, types: ['Grass', 'None'] },
+      'sneasler': { hp: 80, atk: 130, def: 60, spa: 40, spd: 80, spe: 120, types: ['Fighting', 'Poison'] },
+      'heatran': { hp: 91, atk: 90, def: 106, spa: 130, spd: 106, spe: 77, types: ['Fire', 'Steel'] },
+      'heatran-mega': { hp: 91, atk: 120, def: 106, spa: 175, spd: 141, spe: 67, types: ['Fire', 'Steel'] },
+      'whimsicott': { hp: 60, atk: 67, def: 85, spa: 77, spd: 75, spe: 116, types: ['Grass', 'Fairy'] },
+      'regidrago': { hp: 200, atk: 100, def: 50, spa: 100, spd: 50, spe: 80, types: ['Dragon', 'None'] },
+      'primarina': { hp: 80, atk: 74, def: 74, spa: 126, spd: 116, spe: 60, types: ['Water', 'Fairy'] },
+      'raichu-megay': { hp: 60, atk: 100, def: 55, spa: 160, spd: 80, spe: 130, types: ['Electric', 'None'] },
+      'basculegion': { hp: 120, atk: 112, def: 65, spa: 80, spd: 75, spe: 78, types: ['Water', 'Ghost'] },
+      'basculegion-f': { hp: 120, atk: 92, def: 65, spa: 100, spd: 75, spe: 78, types: ['Water', 'Ghost'] },
+      'froslass-mega': { hp: 70, atk: 80, def: 70, spa: 140, spd: 100, spe: 120, types: ['Ice', 'Ghost'] },
+      'charizard-megay': { hp: 78, atk: 104, def: 78, spa: 159, spd: 115, spe: 100, types: ['Fire', 'Flying'] },
+      'floette-mega': { hp: 74, atk: 85, def: 87, spa: 155, spd: 148, spe: 102, types: ['Fairy', 'None'] },
+      'staraptor-mega': { hp: 85, atk: 140, def: 100, spa: 60, spd: 90, spe: 110, types: ['Fighting', 'Flying'] },
+      'incineroar': { hp: 95, atk: 115, def: 90, spa: 80, spd: 90, spe: 60, types: ['Fire', 'Dark'] },
       'garchomp': { hp: 108, atk: 130, def: 95, spa: 80, spd: 85, spe: 102, types: ['Dragon', 'Ground'] },
-      'salamence-mega': { hp: 95, atk: 145, def: 130, spa: 120, spd: 90, spe: 120, types: ['Dragon', 'Flying'] },
+      'regieleki': { hp: 80, atk: 100, def: 50, spa: 100, spd: 50, spe: 200, types: ['Electric', 'None'] },
+      'dragapult': { hp: 88, atk: 120, def: 75, spa: 100, spd: 75, spe: 142, types: ['Dragon', 'Ghost'] },
+      'archaludon': { hp: 90, atk: 105, def: 130, spa: 125, spd: 65, spe: 85, types: ['Steel', 'Dragon'] },
+      'gholdengo': { hp: 87, atk: 60, def: 95, spa: 133, spd: 91, spe: 84, types: ['Steel', 'Ghost'] },
+      'indeedee': { hp: 60, atk: 65, def: 55, spa: 105, spd: 95, spe: 95, types: ['Psychic', 'Normal'] },
+      'indeedee-f': { hp: 70, atk: 55, def: 65, spa: 95, spd: 105, spe: 85, types: ['Psychic', 'Normal'] },
+      'kingambit': { hp: 100, atk: 135, def: 120, spa: 60, spd: 85, spe: 50, types: ['Dark', 'Steel'] },
+      'dondozo': { hp: 150, atk: 100, def: 115, spa: 65, spd: 65, spe: 35, types: ['Water', 'None'] },
+      'tatsugiri': { hp: 68, atk: 50, def: 60, spa: 120, spd: 95, spe: 82, types: ['Dragon', 'Water'] },
+      'tatsugiri-mega': { hp: 68, atk: 65, def: 90, spa: 135, spd: 125, spe: 92, types: ['Dragon', 'Water'] },
+      'farigiraf': { hp: 120, atk: 90, def: 70, spa: 110, spd: 70, spe: 60, types: ['Normal', 'Psychic'] },
+      'pelipper': { hp: 60, atk: 50, def: 100, spa: 95, spd: 70, spe: 65, types: ['Water', 'Flying'] },
+      'tyranitar': { hp: 100, atk: 134, def: 110, spa: 95, spd: 100, spe: 61, types: ['Rock', 'Dark'] },
+      'tyranitar-mega': { hp: 100, atk: 164, def: 150, spa: 95, spd: 120, spe: 71, types: ['Rock', 'Dark'] },
+      'excadrill': { hp: 110, atk: 135, def: 60, spa: 50, spd: 65, spe: 88, types: ['Ground', 'Steel'] },
+      'torkoal': { hp: 70, atk: 85, def: 140, spa: 85, spd: 70, spe: 20, types: ['Fire', 'None'] },
       'gardevoir-mega': { hp: 68, atk: 85, def: 65, spa: 165, spd: 135, spe: 100, types: ['Psychic', 'Fairy'] },
+      'lucario-mega': { hp: 70, atk: 145, def: 88, spa: 140, spd: 70, spe: 112, types: ['Fighting', 'Steel'] },
+      'salamence-mega': { hp: 95, atk: 145, def: 130, spa: 120, spd: 90, spe: 120, types: ['Dragon', 'Flying'] },
       'baxcalibur-mega': { hp: 115, atk: 165, def: 112, spa: 75, spd: 96, spe: 87, types: ['Dragon', 'Ice'] },
       'latios': { hp: 80, atk: 90, def: 80, spa: 130, spd: 110, spe: 110, types: ['Dragon', 'Psychic'] },
       'latias': { hp: 80, atk: 80, def: 90, spa: 110, spd: 130, spe: 110, types: ['Dragon', 'Psychic'] },
       'terrakion': { hp: 91, atk: 129, def: 90, spa: 72, spd: 90, spe: 108, types: ['Rock', 'Fighting'] },
-      'regieleki': { hp: 80, atk: 100, def: 50, spa: 100, spd: 50, spe: 200, types: ['Electric', 'None'] },
-      'dondozo': { hp: 150, atk: 100, def: 115, spa: 65, spd: 65, spe: 35, types: ['Water', 'None'] },
-      'tatsugiri-mega': { hp: 68, atk: 65, def: 90, spa: 135, spd: 125, spe: 92, types: ['Dragon', 'Water'] },
-      'primarina': { hp: 80, atk: 74, def: 74, spa: 126, spd: 116, spe: 60, types: ['Water', 'Fairy'] },
-      'tyranitar': { hp: 100, atk: 134, def: 110, spa: 95, spd: 100, spe: 61, types: ['Rock', 'Dark'] },
-      'kingambit': { hp: 100, atk: 135, def: 120, spa: 60, spd: 85, spe: 50, types: ['Dark', 'Steel'] },
-      'torkoal': { hp: 70, atk: 85, def: 140, spa: 85, spd: 70, spe: 20, types: ['Fire', 'None'] },
-      'whimsicott': { hp: 60, atk: 67, def: 85, spa: 77, spd: 75, spe: 116, types: ['Grass', 'Fairy'] },
-      'pelipper': { hp: 60, atk: 50, def: 100, spa: 95, spd: 70, spe: 65, types: ['Water', 'Flying'] },
-      'sinistcha': { hp: 71, atk: 60, def: 106, spa: 121, spd: 80, spe: 70, types: ['Grass', 'Ghost'] },
       'arcanine-hisui': { hp: 95, atk: 115, def: 80, spa: 95, spd: 80, spe: 90, types: ['Fire', 'Rock'] },
-      'arcanine': { hp: 90, atk: 110, def: 80, spa: 100, spd: 80, spe: 95, types: ['Fire', 'None'] },
       'dragonite': { hp: 91, atk: 134, def: 95, spa: 100, spd: 100, spe: 80, types: ['Dragon', 'Flying'] },
-      'dragonite-mega': { hp: 91, atk: 154, def: 115, spa: 120, spd: 120, spe: 100, types: ['Dragon', 'Flying'] },
-      'annihilape': { hp: 110, atk: 115, def: 80, spa: 50, spd: 90, spe: 90, types: ['Fighting', 'Ghost'] },
-      'farigiraf': { hp: 120, atk: 90, def: 70, spa: 110, spd: 70, spe: 60, types: ['Normal', 'Psychic'] },
+      'dragonite-mega': { hp: 91, atk: 124, def: 115, spa: 145, spd: 125, spe: 100, types: ['Dragon', 'Flying'] },
+      'overqwil': { hp: 85, atk: 115, def: 95, spa: 65, spd: 65, spe: 85, types: ['Dark', 'Poison'] },
+      'sableye': { hp: 50, atk: 75, def: 75, spa: 65, spd: 65, spe: 50, types: ['Dark', 'Ghost'] },
+      'venusaur': { hp: 80, atk: 82, def: 83, spa: 100, spd: 100, spe: 80, types: ['Grass', 'Poison'] },
+      'talonflame': { hp: 78, atk: 81, def: 71, spa: 74, spd: 69, spe: 126, types: ['Fire', 'Flying'] },
+      'metagross-mega': { hp: 80, atk: 145, def: 150, spa: 105, spd: 110, spe: 110, types: ['Steel', 'Psychic'] },
+      'gengar-mega': { hp: 60, atk: 65, def: 80, spa: 170, spd: 95, spe: 130, types: ['Ghost', 'Poison'] },
+      'ninetales-alola': { hp: 73, atk: 67, def: 75, spa: 81, spd: 100, spe: 109, types: ['Ice', 'Fairy'] },
       'grimmsnarl': { hp: 95, atk: 120, def: 65, spa: 95, spd: 75, spe: 60, types: ['Dark', 'Fairy'] },
-      'tatsugiri': { hp: 68, atk: 50, def: 60, spa: 120, spd: 95, spe: 82, types: ['Dragon', 'Water'] },
+      'sinistcha': { hp: 71, atk: 60, def: 106, spa: 121, spd: 80, spe: 70, types: ['Grass', 'Ghost'] },
+      'annihilape': { hp: 110, atk: 115, def: 80, spa: 50, spd: 90, spe: 90, types: ['Fighting', 'Ghost'] },
+      'maushold': { hp: 74, atk: 75, def: 70, spa: 65, spd: 75, spe: 111, types: ['Normal', 'None'] },
       'volcarona': { hp: 85, atk: 60, def: 65, spa: 135, spd: 105, spe: 100, types: ['Bug', 'Fire'] },
       'hydreigon': { hp: 92, atk: 105, def: 90, spa: 125, spd: 90, spe: 98, types: ['Dark', 'Dragon'] },
+      'sylveon': { hp: 95, atk: 65, def: 65, spa: 110, spd: 130, spe: 60, types: ['Fairy', 'None'] },
       'milotic': { hp: 95, atk: 60, def: 79, spa: 100, spd: 125, spe: 81, types: ['Water', 'None'] },
-      'sneasler': { hp: 80, atk: 130, def: 60, spa: 40, spd: 80, spe: 120, types: ['Fighting', 'Poison'] },
-      'maushold': { hp: 74, atk: 75, def: 70, spa: 65, spd: 75, spe: 111, types: ['Normal', 'None'] },
-      'armarouge': { hp: 85, atk: 60, def: 100, spa: 125, spd: 80, spe: 75, types: ['Fire', 'Psychic'] },
-      'hatterene': { hp: 57, atk: 90, def: 95, spa: 136, spd: 103, spe: 29, types: ['Psychic', 'Fairy'] },
-      'indeedee-f': { hp: 70, atk: 55, def: 65, spa: 95, spd: 105, spe: 85, types: ['Psychic', 'Normal'] },
-      'palafin': { hp: 100, atk: 160, def: 97, spa: 106, spd: 87, spe: 100, types: ['Water', 'None'] },
-      'excadrill': { hp: 110, atk: 135, def: 60, spa: 50, spd: 65, spe: 88, types: ['Ground', 'Steel'] },
-      'tyranitar-mega': { hp: 100, atk: 164, def: 150, spa: 95, spd: 120, spe: 71, types: ['Rock', 'Dark'] },
-      'gengar-mega': { hp: 60, atk: 65, def: 80, spa: 170, spd: 95, spe: 130, types: ['Ghost', 'Poison'] },
-      'metagross-mega': { hp: 80, atk: 145, def: 150, spa: 105, spd: 110, spe: 110, types: ['Steel', 'Psychic'] },
-      'basculegion': { hp: 120, atk: 112, def: 65, spa: 80, spd: 75, spe: 78, types: ['Water', 'Ghost'] },
-      'basculegion-f': { hp: 120, atk: 92, def: 65, spa: 100, spd: 75, spe: 78, types: ['Water', 'Ghost'] },
-      'froslass-mega': { hp: 70, atk: 80, def: 70, spa: 140, spd: 100, spe: 120, types: ['Ice', 'Ghost'] },
-      'raichu-megay': { hp: 60, atk: 100, def: 55, spa: 160, spd: 80, spe: 130, types: ['Electric', 'None'] },
-      'regidrago': { hp: 200, atk: 100, def: 50, spa: 100, spd: 50, spe: 80, types: ['Dragon', 'None'] },
-      'salamence': { hp: 95, atk: 135, def: 80, spa: 110, spd: 80, spe: 100, types: ['Dragon', 'Flying'] },
+      'kangaskhan-mega': { hp: 105, atk: 125, def: 100, spa: 60, spd: 100, spe: 100, types: ['Normal', 'None'] },
+      'gallade-mega': { hp: 68, atk: 165, def: 95, spa: 65, spd: 115, spe: 110, types: ['Psychic', 'Fighting'] },
       'froslass': { hp: 70, atk: 80, def: 70, spa: 80, spd: 70, spe: 110, types: ['Ice', 'Ghost'] },
       'raichu': { hp: 60, atk: 90, def: 55, spa: 90, spd: 80, spe: 110, types: ['Electric', 'None'] },
       'charizard': { hp: 78, atk: 84, def: 78, spa: 109, spd: 85, spe: 100, types: ['Fire', 'Flying'] },
+      'salamence': { hp: 95, atk: 135, def: 80, spa: 110, spd: 80, spe: 100, types: ['Dragon', 'Flying'] },
       'lucario': { hp: 70, atk: 110, def: 70, spa: 115, spd: 70, spe: 90, types: ['Fighting', 'Steel'] },
       'gardevoir': { hp: 68, atk: 65, def: 65, spa: 125, spd: 115, spe: 80, types: ['Psychic', 'Fairy'] },
       'baxcalibur': { hp: 115, atk: 145, def: 92, spa: 75, spd: 86, spe: 87, types: ['Dragon', 'Ice'] }
     };
 
     const DEFAULT_ATTACKS = [
-      { id: 'atk-1', atkId: 'heatran', label: '32+ SpA Choice Specs Heatran', move: 'Heat Wave', moveType: 'Fire', cat: 'Special', bp: 95, baseAtk: 130, ev: 32, nat: true, mult: 1.5, stab: 1.5, spread: true },
-      { id: 'atk-1b', atkId: 'heatran', label: '32+ SpA Heatran (Non-STAB)', move: 'Earth Power', moveType: 'Ground', cat: 'Special', bp: 90, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.0, spread: false },
-      { id: 'atk-2', atkId: 'charizard-megay', label: '32 SpA Mega Charizard Y', move: 'Heat Wave', moveType: 'Fire', cat: 'Special', bp: 95, baseAtk: 159, ev: 32, nat: false, mult: 1.0, stab: 1.5, spread: true },
-      { id: 'atk-3', atkId: 'lucario-mega', label: '32 Atk Adaptability Mega Lucario', move: 'Close Combat', moveType: 'Fighting', cat: 'Physical', bp: 120, baseAtk: 145, ev: 32, nat: false, mult: 1.0, stab: 2.0, spread: false },
-      { id: 'atk-4', atkId: 'gholdengo', label: '32+ SpA Choice Specs Gholdengo', move: 'Make It Rain', moveType: 'Steel', cat: 'Special', bp: 120, baseAtk: 133, ev: 32, nat: true, mult: 1.5, stab: 1.5, spread: true },
-      { id: 'atk-5', atkId: 'gholdengo', label: '32+ SpA Choice Specs Gholdengo', move: 'Shadow Ball', moveType: 'Ghost', cat: 'Special', bp: 80, baseAtk: 133, ev: 32, nat: true, mult: 1.5, stab: 1.5, spread: false },
-      { id: 'atk-6', atkId: 'garchomp', label: '32 Atk Choice Band Garchomp', move: 'Stomping Tantrum', moveType: 'Ground', cat: 'Physical', bp: 75, baseAtk: 130, ev: 32, nat: false, mult: 1.5, stab: 1.5, spread: false },
-      { id: 'atk-7', atkId: 'terrakion', label: '32 Atk Choice Band Terrakion', move: 'Rock Slide', moveType: 'Rock', cat: 'Physical', bp: 75, baseAtk: 129, ev: 32, nat: false, mult: 1.5, stab: 1.5, spread: true },
-      { id: 'atk-8', atkId: 'regieleki', label: '32+ SpA Specs Transistor Regieleki', move: 'Thunderbolt', moveType: 'Electric', cat: 'Special', bp: 90, baseAtk: 100, ev: 32, nat: true, mult: 1.95, stab: 1.5, spread: false },
-      { id: 'atk-9', atkId: 'rillaboom', label: '32+ Atk Choice Band Rillaboom', move: 'Grassy Glide', moveType: 'Grass', cat: 'Physical', bp: 55, baseAtk: 125, ev: 32, nat: true, mult: 1.5, stab: 1.5, spread: false },
-      { id: 'atk-10', atkId: 'salamence-mega', label: '32 SpA Aerilate Mega Salamence', move: 'Hyper Voice', moveType: 'Flying', cat: 'Special', bp: 108, baseAtk: 120, ev: 32, nat: false, mult: 1.0, stab: 1.5, spread: true },
-      { id: 'atk-11', atkId: 'gardevoir-mega', label: '32+ SpA Pixilate Mega Gardevoir', move: 'Hyper Voice', moveType: 'Fairy', cat: 'Special', bp: 108, baseAtk: 165, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: true },
-      { id: 'atk-12', atkId: 'baxcalibur-mega', label: '32+ Atk Mega Baxcalibur', move: 'Icicle Crash', moveType: 'Ice', cat: 'Physical', bp: 85, baseAtk: 165, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-king-kc', atkId: 'kingambit', label: '32+ Atk Kingambit', move: 'Kowtow Cleave', moveType: 'Dark', cat: 'Physical', bp: 85, baseAtk: 135, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-king-sp', atkId: 'kingambit', label: '32+ Atk Kingambit', move: 'Sucker Punch', moveType: 'Dark', cat: 'Physical', bp: 70, baseAtk: 135, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-drago-ep', atkId: 'regidrago', label: '32 SpA Regidrago (Non-STAB)', move: 'Earth Power', moveType: 'Ground', cat: 'Special', bp: 90, baseAtk: 100, ev: 32, nat: false, mult: 1.0, stab: 1.0, spread: false },
-      { id: 'atk-heat-hw', atkId: 'heatran', label: '32+ SpA Heatran', move: 'Heat Wave', moveType: 'Fire', cat: 'Special', bp: 95, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: true },
-      { id: 'atk-heat-ms', atkId: 'heatran', label: '32+ SpA Heatran', move: 'Magma Storm', moveType: 'Fire', cat: 'Special', bp: 100, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-heat-fc', atkId: 'heatran', label: '32+ SpA Heatran', move: 'Flash Cannon', moveType: 'Steel', cat: 'Special', bp: 80, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-heat-hs', atkId: 'heatran', label: '0 Atk Heatran', move: 'Heavy Slam', moveType: 'Steel', cat: 'Physical', bp: 120, baseAtk: 90, ev: 0, nat: false, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-sne-cc', atkId: 'sneasler', label: '32+ Atk Sneasler', move: 'Close Combat', moveType: 'Fighting', cat: 'Physical', bp: 120, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      // Kingambit (Adamant — both Non-Life Orb & Life Orb)
+      { id: 'atk-king-sp', atkId: 'kingambit', label: '32+ Atk Adamant Kingambit', move: 'Sucker Punch', moveType: 'Dark', cat: 'Physical', bp: 70, baseAtk: 135, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-king-sp-lo', atkId: 'kingambit', label: '32+ Atk Life Orb Adamant Kingambit', move: 'Sucker Punch', moveType: 'Dark', cat: 'Physical', bp: 70, baseAtk: 135, ev: 32, nat: true, mult: 1.3, stab: 1.5, spread: false },
+      { id: 'atk-king-kc', atkId: 'kingambit', label: '32+ Atk Adamant Kingambit', move: 'Kowtow Cleave', moveType: 'Dark', cat: 'Physical', bp: 85, baseAtk: 135, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-king-kc-lo', atkId: 'kingambit', label: '32+ Atk Life Orb Adamant Kingambit', move: 'Kowtow Cleave', moveType: 'Dark', cat: 'Physical', bp: 85, baseAtk: 135, ev: 32, nat: true, mult: 1.3, stab: 1.5, spread: false },
+      { id: 'atk-king-ih', atkId: 'kingambit', label: '32+ Atk Adamant Kingambit', move: 'Iron Head', moveType: 'Steel', cat: 'Physical', bp: 80, baseAtk: 135, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-king-ih-lo', atkId: 'kingambit', label: '32+ Atk Life Orb Adamant Kingambit', move: 'Iron Head', moveType: 'Steel', cat: 'Physical', bp: 80, baseAtk: 135, ev: 32, nat: true, mult: 1.3, stab: 1.5, spread: false },
+
+      // Timid Mega Raichu Y
+      { id: 'atk-raichuy-zc', atkId: 'raichu-megay', label: '32 SpA Timid Mega Raichu Y', move: 'Zap Cannon', moveType: 'Electric', cat: 'Special', bp: 120, baseAtk: 160, ev: 32, nat: false, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-raichuy-fb', atkId: 'raichu-megay', label: '32 SpA Timid Mega Raichu Y (Non-STAB)', move: 'Focus Blast', moveType: 'Fighting', cat: 'Special', bp: 120, baseAtk: 160, ev: 32, nat: false, mult: 1.0, stab: 1.0, spread: false },
+
+      // Sneasler (Adamant & Jolly Close Combat + Rock Slide, Gunk Shot, Dire Claw)
+      { id: 'atk-sne-cc-adam', atkId: 'sneasler', label: '32+ Atk Adamant Sneasler', move: 'Close Combat', moveType: 'Fighting', cat: 'Physical', bp: 120, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-sne-cc-jolly', atkId: 'sneasler', label: '32 Atk Jolly Sneasler', move: 'Close Combat', moveType: 'Fighting', cat: 'Physical', bp: 120, baseAtk: 130, ev: 32, nat: false, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-sne-rs', atkId: 'sneasler', label: '32+ Atk Sneasler (Non-STAB)', move: 'Rock Slide', moveType: 'Rock', cat: 'Physical', bp: 75, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.0, spread: true },
       { id: 'atk-sne-gs', atkId: 'sneasler', label: '32+ Atk Sneasler', move: 'Gunk Shot', moveType: 'Poison', cat: 'Physical', bp: 120, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
       { id: 'atk-sne-dc', atkId: 'sneasler', label: '32+ Atk Sneasler', move: 'Dire Claw', moveType: 'Poison', cat: 'Physical', bp: 80, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-sne-rs', atkId: 'sneasler', label: '32+ Atk Sneasler (Non-STAB)', move: 'Rock Slide', moveType: 'Rock', cat: 'Physical', bp: 75, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.0, spread: true },
-      { id: 'atk-rilla-wh', atkId: 'rillaboom', label: '16+ Atk Rillaboom', move: 'Wood Hammer', moveType: 'Grass', cat: 'Physical', bp: 120, baseAtk: 125, ev: 16, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-rilla-gg', atkId: 'rillaboom', label: '16+ Atk Rillaboom', move: 'Grassy Glide', moveType: 'Grass', cat: 'Physical', bp: 55, baseAtk: 125, ev: 16, nat: true, mult: 1.0, stab: 1.5, spread: false },
-      { id: 'atk-rilla-hh', atkId: 'rillaboom', label: '16+ Atk Rillaboom (Non-STAB)', move: 'High Horsepower', moveType: 'Ground', cat: 'Physical', bp: 95, baseAtk: 125, ev: 16, nat: true, mult: 1.0, stab: 1.0, spread: false },
-      { id: 'atk-fros-bl', atkId: 'froslass-mega', label: '32+ SpA Mega Froslass', move: 'Blizzard', moveType: 'Ice', cat: 'Special', bp: 110, baseAtk: 140, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: true },
-      { id: 'atk-fros-sb', atkId: 'froslass-mega', label: '32+ SpA Mega Froslass', move: 'Shadow Ball', moveType: 'Ghost', cat: 'Special', bp: 80, baseAtk: 140, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+
+      // Mega Charizard Y (Sun Heat Wave)
+      { id: 'atk-zard-sun-hw', atkId: 'charizard-megay', label: '32 SpA Timid Mega Charizard Y (Sun)', move: 'Heat Wave', moveType: 'Fire', cat: 'Special', bp: 95, baseAtk: 159, ev: 32, nat: false, mult: 1.5, stab: 1.5, spread: true },
+
+      // Basculegion (Adaptability)
       { id: 'atk-basc-wc', atkId: 'basculegion', label: '32+ Atk Adaptability Basculegion', move: 'Wave Crash', moveType: 'Water', cat: 'Physical', bp: 120, baseAtk: 112, ev: 32, nat: true, mult: 1.0, stab: 2.0, spread: false },
       { id: 'atk-basc-aj', atkId: 'basculegion', label: '32+ Atk Adaptability Basculegion', move: 'Aqua Jet', moveType: 'Water', cat: 'Physical', bp: 40, baseAtk: 112, ev: 32, nat: true, mult: 1.0, stab: 2.0, spread: false },
-      { id: 'atk-basc-lr', atkId: 'basculegion', label: '32+ Atk Adaptability Basculegion', move: 'Last Respects (200 BP)', moveType: 'Ghost', cat: 'Physical', bp: 200, baseAtk: 112, ev: 32, nat: true, mult: 1.0, stab: 2.0, spread: false }
+      { id: 'atk-basc-lr', atkId: 'basculegion', label: '32+ Atk Adaptability Basculegion', move: 'Last Respects (200 BP)', moveType: 'Ghost', cat: 'Physical', bp: 200, baseAtk: 112, ev: 32, nat: true, mult: 1.0, stab: 2.0, spread: false },
+
+      // Life Orb Garchomp
+      { id: 'atk-chomp-eq', atkId: 'garchomp', label: '32 Atk Life Orb Garchomp', move: 'Earthquake', moveType: 'Ground', cat: 'Physical', bp: 100, baseAtk: 130, ev: 32, nat: false, mult: 1.3, stab: 1.5, spread: true },
+      { id: 'atk-chomp-st', atkId: 'garchomp', label: '32 Atk Life Orb Garchomp', move: 'Stomping Tantrum', moveType: 'Ground', cat: 'Physical', bp: 75, baseAtk: 130, ev: 32, nat: false, mult: 1.3, stab: 1.5, spread: false },
+      { id: 'atk-chomp-dc', atkId: 'garchomp', label: '32 Atk Life Orb Garchomp', move: 'Dragon Claw', moveType: 'Dragon', cat: 'Physical', bp: 80, baseAtk: 130, ev: 32, nat: false, mult: 1.3, stab: 1.5, spread: false },
+      { id: 'atk-chomp-rs', atkId: 'garchomp', label: '32 Atk Life Orb Garchomp (Non-STAB)', move: 'Rock Slide', moveType: 'Rock', cat: 'Physical', bp: 75, baseAtk: 130, ev: 32, nat: false, mult: 1.3, stab: 1.0, spread: true },
+
+      // Heatran standard attacks
+      { id: 'atk-heat-hw', atkId: 'heatran', label: '32+ SpA Heatran', move: 'Heat Wave', moveType: 'Fire', cat: 'Special', bp: 95, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: true },
+      { id: 'atk-heat-ms', atkId: 'heatran', label: '32+ SpA Heatran', move: 'Magma Storm', moveType: 'Fire', cat: 'Special', bp: 100, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-heat-ep', atkId: 'heatran', label: '32+ SpA Heatran (Non-STAB)', move: 'Earth Power', moveType: 'Ground', cat: 'Special', bp: 90, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.0, spread: false },
+      { id: 'atk-heat-fc', atkId: 'heatran', label: '32+ SpA Heatran', move: 'Flash Cannon', moveType: 'Steel', cat: 'Special', bp: 80, baseAtk: 130, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+
+      // Rillaboom standard attacks
+      { id: 'atk-rilla-wh', atkId: 'rillaboom', label: '16+ Atk Rillaboom (Grassy Terrain)', move: 'Wood Hammer', moveType: 'Grass', cat: 'Physical', bp: 120, baseAtk: 125, ev: 16, nat: true, mult: 1.3, stab: 1.5, spread: false },
+      { id: 'atk-rilla-gg', atkId: 'rillaboom', label: '16+ Atk Rillaboom (Grassy Terrain)', move: 'Grassy Glide', moveType: 'Grass', cat: 'Physical', bp: 55, baseAtk: 125, ev: 16, nat: true, mult: 1.3, stab: 1.5, spread: false },
+      { id: 'atk-rilla-hh', atkId: 'rillaboom', label: '16+ Atk Rillaboom (Non-STAB)', move: 'High Horsepower', moveType: 'Ground', cat: 'Physical', bp: 95, baseAtk: 125, ev: 16, nat: true, mult: 1.0, stab: 1.0, spread: false },
+
+      // Gholdengo standard attacks
+      { id: 'atk-ghold-mir', atkId: 'gholdengo', label: '32+ SpA Choice Specs Gholdengo', move: 'Make It Rain', moveType: 'Steel', cat: 'Special', bp: 120, baseAtk: 133, ev: 32, nat: true, mult: 1.5, stab: 1.5, spread: true },
+      { id: 'atk-ghold-sb', atkId: 'gholdengo', label: '32+ SpA Choice Specs Gholdengo', move: 'Shadow Ball', moveType: 'Ghost', cat: 'Special', bp: 80, baseAtk: 133, ev: 32, nat: true, mult: 1.5, stab: 1.5, spread: false },
+      { id: 'atk-ghold-mir-std', atkId: 'gholdengo', label: '32+ SpA Gholdengo', move: 'Make It Rain', moveType: 'Steel', cat: 'Special', bp: 120, baseAtk: 133, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: true },
+      { id: 'atk-ghold-sb-std', atkId: 'gholdengo', label: '32+ SpA Gholdengo', move: 'Shadow Ball', moveType: 'Ghost', cat: 'Special', bp: 80, baseAtk: 133, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+
+      // Mega Salamence standard attacks (Aerilate)
+      { id: 'atk-mence-hv', atkId: 'salamence-mega', label: '32 SpA Aerilate Mega Salamence', move: 'Hyper Voice', moveType: 'Flying', cat: 'Special', bp: 108, baseAtk: 120, ev: 32, nat: false, mult: 1.0, stab: 1.5, spread: true },
+      { id: 'atk-mence-de', atkId: 'salamence-mega', label: '32+ Atk Aerilate Mega Salamence', move: 'Double-Edge', moveType: 'Flying', cat: 'Physical', bp: 144, baseAtk: 145, ev: 32, nat: true, mult: 1.0, stab: 1.5, spread: false },
+      { id: 'atk-mence-dm', atkId: 'salamence-mega', label: '32 SpA Mega Salamence', move: 'Draco Meteor', moveType: 'Dragon', cat: 'Special', bp: 130, baseAtk: 120, ev: 32, nat: false, mult: 1.0, stab: 1.5, spread: false }
     ];
 
     let expectedAttacks = [];
@@ -3066,11 +2976,9 @@
               localStorage.setItem('vgc_reg_md_ep_added', '1');
               saveCalcs();
             }
-            if (!localStorage.getItem('vgc_reg_md_atk_pack_v1')) {
-              DEFAULT_ATTACKS.slice(13).forEach(a => {
-                if (!expectedAttacks.some(x => x.id === a.id)) expectedAttacks.push(JSON.parse(JSON.stringify(a)));
-              });
-              localStorage.setItem('vgc_reg_md_atk_pack_v1', '1');
+            if (!localStorage.getItem('vgc_reg_md_atk_pack_v2')) {
+              expectedAttacks = JSON.parse(JSON.stringify(DEFAULT_ATTACKS));
+              localStorage.setItem('vgc_reg_md_atk_pack_v2', '1');
               saveCalcs();
             }
             return;
@@ -3631,9 +3539,10 @@
       const incDefCount = allDefSpecies.filter(id => !excludedDefSpecies.has(id)).length;
       document.getElementById('def-species-count').textContent = `${incDefCount}/${allDefSpecies.length}`;
       document.getElementById('def-species-checks').innerHTML = allDefSpecies.map(id => {
-        const name = POKEMON_MAP[id]?.name || id;
+        const mon = POKEMON_MAP[id];
+        const name = mon?.name || id;
         const checked = !excludedDefSpecies.has(id);
-        return `<label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer truncate"><input type="checkbox" data-def-sp-chk="${id}" ${checked ? 'checked' : ''} class="accent-cyan-400 shrink-0" /><span class="truncate">${escapeHtml(name)}</span></label>`;
+        return `<label title="${escapeHtml(name)}" class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl border cursor-pointer transition select-none ${checked ? 'bg-cyan-500/15 border-cyan-400/70 ring-1 ring-cyan-400/30' : 'bg-surface-800/60 border-slate-800 opacity-40 grayscale hover:opacity-75'}"><input type="checkbox" data-def-sp-chk="${id}" ${checked ? 'checked' : ''} class="sr-only" />${mon ? getPokemonSpriteHTML(mon, 'w-8 h-8') : `<span class="text-[9px] text-slate-300">${escapeHtml(name.slice(0, 3))}</span>`}${checked ? '<span class="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-cyan-400"></span>' : ''}</label>`;
       }).join('');
 
       const filtered = results.filter(({ atk, tier }) => {
@@ -3772,24 +3681,43 @@
     }
 
     function loadTeams() {
+      const tplIds = SAMPLE_CONCEPTS.map(t => t.id);
+      const buildStarterTeam = (name = 'Reg M-D Core Team') => {
+        const tm = createEmptyTeam(name);
+        tplIds.slice(0, 6).forEach((cid, i) => {
+          if (concepts.some(c => c.id === cid)) {
+            tm.slots[i] = { conceptId: cid, itemId: null, ability: '', nature: '', stats: '', moves: null, notes: '' };
+          }
+        });
+        return tm;
+      };
       try {
         const raw = localStorage.getItem(TEAM_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed) && parsed.length > 0) {
             teams = parsed;
+            if (!localStorage.getItem('vgc_reg_md_team_tpl_v2')) {
+              const tplTeam = buildStarterTeam('Reg M-D Core Team');
+              const coreIdx = teams.findIndex(t => t.name === 'Reg M-D Core Team');
+              if (coreIdx >= 0) {
+                tplTeam.id = teams[coreIdx].id;
+                teams[coreIdx] = tplTeam;
+              } else {
+                teams.unshift(tplTeam);
+              }
+              localStorage.setItem('vgc_reg_md_team_tpl_v2', '1');
+              saveTeams();
+            }
             activeTeamId = teams[0].id;
             return;
           }
         }
       } catch (e) {}
-      const starter = createEmptyTeam('Reg M-D Core Team');
-      // Pre-fill first 3 slots with sample concepts if available
-      concepts.slice(0, 3).forEach((c, i) => {
-        starter.slots[i] = { conceptId: c.id, itemId: null, ability: '', nature: '', stats: '', moves: null, notes: '' };
-      });
+      const starter = buildStarterTeam('Reg M-D Core Team');
       teams = [starter];
       activeTeamId = starter.id;
+      localStorage.setItem('vgc_reg_md_team_tpl_v2', '1');
       saveTeams();
     }
 
@@ -4347,9 +4275,11 @@
       const incOffCount = metaDefenders.filter(d => !excludedOffDefIds.has(d.id)).length;
       document.getElementById('off-species-count').textContent = `${incOffCount}/${metaDefenders.length}`;
       document.getElementById('off-species-checks').innerHTML = metaDefenders.map(d => {
-        const name = POKEMON_MAP[d.monId]?.name || d.monId;
+        const mon = POKEMON_MAP[d.monId];
+        const name = mon?.name || d.monId;
         const checked = !excludedOffDefIds.has(d.id);
-        return `<label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer truncate"><input type="checkbox" data-off-sp-chk="${d.id}" ${checked ? 'checked' : ''} class="accent-cyan-400 shrink-0" /><span class="truncate">${escapeHtml(name)}</span></label>`;
+        const tip = d.label ? `${name} (${d.label})` : name;
+        return `<label title="${escapeHtml(tip)}" class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl border cursor-pointer transition select-none ${checked ? 'bg-cyan-500/15 border-cyan-400/70 ring-1 ring-cyan-400/30' : 'bg-surface-800/60 border-slate-800 opacity-40 grayscale hover:opacity-75'}"><input type="checkbox" data-off-sp-chk="${d.id}" ${checked ? 'checked' : ''} class="sr-only" />${mon ? getPokemonSpriteHTML(mon, 'w-8 h-8') : `<span class="text-[9px] text-slate-300">${escapeHtml(name.slice(0, 3))}</span>`}${checked ? '<span class="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-cyan-400"></span>' : ''}</label>`;
       }).join('');
 
       const cards = metaDefenders.filter(d => {
@@ -4799,9 +4729,10 @@
       const incSpdCount = allSpdSpecies.filter(([id]) => !excludedSpdSpecies.has(id)).length;
       document.getElementById('spd-species-count').textContent = `${incSpdCount}/${allSpdSpecies.length}`;
       document.getElementById('spd-species-checks').innerHTML = allSpdSpecies.map(([id]) => {
-        const name = POKEMON_MAP[id].name;
+        const mon = POKEMON_MAP[id];
+        const name = mon.name;
         const checked = !excludedSpdSpecies.has(id);
-        return `<label class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-surface-800 border border-slate-700 text-[11px] text-slate-200 cursor-pointer truncate"><input type="checkbox" data-spd-sp-chk="${id}" ${checked ? 'checked' : ''} class="accent-cyan-400 shrink-0" /><span class="truncate">${escapeHtml(name)}</span></label>`;
+        return `<label title="${escapeHtml(name)}" class="relative inline-flex items-center justify-center w-10 h-10 rounded-xl border cursor-pointer transition select-none ${checked ? 'bg-cyan-500/15 border-cyan-400/70 ring-1 ring-cyan-400/30' : 'bg-surface-800/60 border-slate-800 opacity-40 grayscale hover:opacity-75'}"><input type="checkbox" data-spd-sp-chk="${id}" ${checked ? 'checked' : ''} class="sr-only" />${getPokemonSpriteHTML(mon, 'w-8 h-8')}${checked ? '<span class="absolute top-0.5 right-0.5 w-2 h-2 rounded-full bg-cyan-400"></span>' : ''}</label>`;
       }).join('');
 
       Object.entries(META_BASE_STATS).forEach(([monId, meta]) => {
@@ -5776,6 +5707,423 @@
       document.getElementById('btn-spd-species-none').addEventListener('click', () => {
         Object.keys(META_BASE_STATS).forEach(id => { if (META_BASE_STATS[id].spe) excludedSpdSpecies.add(id); });
         renderSpeedTiers();
+      });
+
+
+      // =========================================================================
+      // 11. POKÉPASTE & SHOWDOWN SET PARSER + MULTI-TAB IMPORTER
+      // =========================================================================
+      let importPasteMode = 'concept'; // 'concept' | 'def-calc' | 'off-calc' | 'team'
+
+      function normalizeLookupKey(str) {
+        return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      }
+
+      const POKEMON_LOOKUP_INDEX = (() => {
+        const map = new Map();
+        RAW_POKEMON.forEach(([id, name, , slug]) => {
+          map.set(normalizeLookupKey(id), id);
+          map.set(normalizeLookupKey(name), id);
+          if (slug) map.set(normalizeLookupKey(slug), id);
+        });
+        // Common Showdown -> Reg M-D alias mappings
+        const aliases = {
+          'arcaninehisui': 'arcanine-hisui',
+          'hisuianarcanine': 'arcanine-hisui',
+          'typhlosionhisui': 'typhlosion-hisui',
+          'samurotthisui': 'samurott-hisui',
+          'lilliganthisui': 'lilligant-hisui',
+          'goodrahisui': 'goodra-hisui',
+          'avalugghisui': 'avalugg-hisui',
+          'decidueyehisui': 'decidueye-hisui',
+          'zoroarkhisui': 'zoroark-hisui',
+          'braviaryhisui': 'braviary-hisui',
+          'ninetalesalola': 'ninetales-alola',
+          'raichualola': 'raichu-alola',
+          'persianalola': 'persian-alola',
+          'marowakalola': 'marowak-alola',
+          'mukalola': 'muk-alola',
+          'exeggutoralola': 'exeggutor-alola',
+          'sandslashalola': 'sandslash-alola',
+          'slowbrogalar': 'slowbro-galar',
+          'slowkinggalar': 'slowking-galar',
+          'weezinggalar': 'weezing-galar',
+          'stunfiskgalar': 'stunfisk-galar',
+          'charizardmegax': 'charizard-megax',
+          'charizardmegay': 'charizard-megay',
+          'raichumegax': 'raichu-megax',
+          'raichumegay': 'raichu-megay',
+          'absolmegaz': 'absol-megaz',
+          'lucariomegaz': 'lucario-megaz',
+          'garchompmegaz': 'garchomp-megaz',
+          'indeedee': 'indeedee',
+          'indeedeef': 'indeedee-f',
+          'basculegion': 'basculegion',
+          'basculegionf': 'basculegion-f',
+          'tatsugiridroopy': 'tatsugiri',
+          'tatsugiristretchy': 'tatsugiri',
+          'tatsugiricurly': 'tatsugiri',
+          'meowstic': 'meowstic',
+          'meowsticf': 'meowstic-f',
+          'rotomwash': 'rotom-wash',
+          'rotomheat': 'rotom-heat',
+          'rotommow': 'rotom-mow',
+          'rotomfrost': 'rotom-frost',
+          'rotomfan': 'rotom-fan',
+          'palafinhero': 'palafin'
+        };
+        Object.entries(aliases).forEach(([k, v]) => {
+          if (POKEMON_MAP[v]) map.set(k, v);
+        });
+        return map;
+      })();
+
+      function resolvePokemonIdFromShowdown(rawSpecies) {
+        const clean = String(rawSpecies || '').trim();
+        if (!clean) return null;
+        const norm = normalizeLookupKey(clean);
+        if (POKEMON_LOOKUP_INDEX.has(norm)) return POKEMON_LOOKUP_INDEX.get(norm);
+        // Handle "Charizard-Mega-Y" -> "charizardmegay", etc.
+        for (const [k, id] of POKEMON_LOOKUP_INDEX.entries()) {
+          if (k === norm) return id;
+        }
+        return null;
+      }
+
+      function resolveItemIdFromShowdown(rawItem) {
+        if (!rawItem) return '';
+        const norm = normalizeLookupKey(rawItem);
+        const found = ITEMS.find(it => normalizeLookupKey(it.name) === norm || normalizeLookupKey(it.id) === norm);
+        return found ? found.id : '';
+      }
+
+      function parseShowdownPaste(rawText) {
+        const blocks = String(rawText || '').replace(/\r\n/g, '\n').split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+        const sets = [];
+        const PLUS_DEF_NATURES = new Set(['bold', 'impish', 'lax', 'relaxed']);
+        const PLUS_SPD_NATURES = new Set(['calm', 'gentle', 'sassy', 'careful']);
+        const PLUS_ATK_NATURES = new Set(['lonely', 'adamant', 'naughty', 'brave']);
+        const PLUS_SPA_NATURES = new Set(['modest', 'mild', 'rash', 'quiet']);
+        const PLUS_SPE_NATURES = new Set(['timid', 'hasty', 'jolly', 'naive']);
+
+        blocks.forEach(block => {
+          const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+          if (!lines.length) return;
+          const header = lines[0];
+          const atIdx = header.lastIndexOf(' @ ');
+          let left = atIdx >= 0 ? header.slice(0, atIdx).trim() : header.trim();
+          const itemRaw = atIdx >= 0 ? header.slice(atIdx + 3).trim() : '';
+
+          // Strip gender (M) / (F)
+          left = left.replace(/\s+\((M|F)\)\s*$/i, '').trim();
+          // Extract species from Nickname (Species) if present
+          let speciesRaw = left;
+          let nickname = '';
+          const parenMatch = left.match(/^(.*)\(([^()]+)\)\s*$/);
+          if (parenMatch) {
+            nickname = parenMatch[1].trim();
+            speciesRaw = parenMatch[2].trim();
+          }
+          const pokemonId = resolvePokemonIdFromShowdown(speciesRaw);
+          if (!pokemonId) return;
+
+          const itemId = resolveItemIdFromShowdown(itemRaw);
+          let ability = '';
+          let nature = 'Serious';
+          let teraType = '';
+          const sp = { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+          let is252EvFormat = false;
+          const rawStatVals = [];
+          const moves = [];
+          let ivNote = '';
+
+          for (let i = 1; i < lines.length; i++) {
+            const line = lines[i];
+            if (/^Ability:/i.test(line)) {
+              ability = line.replace(/^Ability:/i, '').trim();
+            } else if (/^Tera Type:/i.test(line)) {
+              teraType = line.replace(/^Tera Type:/i, '').trim();
+            } else if (/^(EVs|SPs):/i.test(line)) {
+              const parts = line.replace(/^(EVs|SPs):/i, '').split('/');
+              parts.forEach(part => {
+                const m = part.trim().match(/^(\d+)\s+(HP|Atk|Def|SpA|SpD|Spe)$/i);
+                if (m) {
+                  const val = Number(m[1]);
+                  const statKey = m[2].toLowerCase();
+                  rawStatVals.push([statKey, val]);
+                  if (val > 32) is252EvFormat = true;
+                }
+              });
+            } else if (/^IVs:/i.test(line)) {
+              ivNote = line.trim();
+            } else if (/\s+Nature$/i.test(line)) {
+              nature = line.replace(/\s+Nature$/i, '').trim();
+            } else if (/^[-*]\s+/.test(line)) {
+              const mv = line.replace(/^[-*]\s+/, '').trim();
+              if (mv && moves.length < 4) moves.push(mv);
+            }
+          }
+
+          rawStatVals.forEach(([k, val]) => {
+            sp[k] = is252EvFormat ? Math.min(32, Math.round(val / 8)) : Math.min(32, val);
+          });
+
+          const natLow = nature.toLowerCase();
+          const plusStat = PLUS_ATK_NATURES.has(natLow) ? 'atk'
+            : PLUS_DEF_NATURES.has(natLow) ? 'def'
+            : PLUS_SPA_NATURES.has(natLow) ? 'spa'
+            : PLUS_SPD_NATURES.has(natLow) ? 'spd'
+            : PLUS_SPE_NATURES.has(natLow) ? 'spe' : '';
+
+          const spreadParts = [];
+          if (sp.hp || !Object.values(sp).some(v => v > 0)) spreadParts.push(`${sp.hp} HP`);
+          if (sp.atk) spreadParts.push(`${sp.atk}${plusStat === 'atk' ? '+' : ''} Atk`);
+          if (sp.def) spreadParts.push(`${sp.def}${plusStat === 'def' ? '+' : ''} Def`);
+          if (sp.spa) spreadParts.push(`${sp.spa}${plusStat === 'spa' ? '+' : ''} SpA`);
+          if (sp.spd) spreadParts.push(`${sp.spd}${plusStat === 'spd' ? '+' : ''} SpD`);
+          if (sp.spe) spreadParts.push(`${sp.spe}${plusStat === 'spe' ? '+' : ''} Spe`);
+
+          while (moves.length < 4) moves.push('');
+
+          sets.push({
+            pokemonId,
+            speciesName: POKEMON_MAP[pokemonId]?.name || speciesRaw,
+            nickname,
+            itemId,
+            itemName: itemRaw,
+            ability,
+            nature,
+            teraType,
+            sp,
+            plusStat,
+            spreadStr: spreadParts.join(' / '),
+            moves,
+            ivNote
+          });
+        });
+        return sets;
+      }
+
+      const TYPE_BOOST_ITEMS = {
+        'charcoal': 'Fire', 'mysticwater': 'Water', 'miracleseed': 'Grass', 'magnet': 'Electric',
+        'nevermeltice': 'Ice', 'blackbelt': 'Fighting', 'poisonbarb': 'Poison', 'softsand': 'Ground',
+        'sharpbeak': 'Flying', 'twistedspoon': 'Psychic', 'silverpowder': 'Bug', 'hardstone': 'Rock',
+        'spelltag': 'Ghost', 'dragonfang': 'Dragon', 'blackglasses': 'Dark', 'metalcoat': 'Steel',
+        'fairyfeather': 'Fairy', 'silkscarf': 'Normal', 'hearthflamemask': 'Fire', 'wellspringmask': 'Water',
+        'cornerstonemask': 'Rock', 'boosterenergy': ''
+      };
+
+      function openImportPasteModal(mode) {
+        importPasteMode = mode;
+        const titles = {
+          'concept': ['Import Sets to Concept Log', 'Paste 1 or more Showdown sets (or fetch a pokepast.es link) to create Concept cards.'],
+          'def-calc': ['Import Attackers to Damage Calc DB', 'Adds every non-status move from each imported Pokémon and auto-detects STAB, item/ability boosts, and Base Atk/SpA.'],
+          'off-calc': ['Import Metagame Defenders', 'Adds each imported Pokémon to Offensive Calc with its parsed HP/Def/SpD SP, defensive nature, and Assault Vest.'],
+          'team': ['Import Full Team from Showdown / PokéPaste', 'Creates a new team (up to 6 slots) and adds Concepts for each Pokémon in the paste.']
+        };
+        const [t, sub] = titles[mode] || titles.concept;
+        document.getElementById('import-paste-title').textContent = t;
+        document.getElementById('import-paste-subtitle').textContent = sub;
+        document.getElementById('import-paste-team-name-wrap').classList.toggle('hidden', mode !== 'team');
+        document.getElementById('import-paste-team-name').value = '';
+        document.getElementById('import-paste-url').value = '';
+        document.getElementById('import-paste-text').value = '';
+        document.getElementById('import-paste-status').classList.add('hidden');
+        document.getElementById('import-paste-detected').textContent = '0 sets detected';
+        document.getElementById('btn-confirm-import-paste').textContent = mode === 'team' ? 'Import Team' : 'Import Sets';
+        document.getElementById('modal-import-paste').classList.remove('hidden');
+      }
+
+      document.getElementById('btn-import-sets-concept').addEventListener('click', () => openImportPasteModal('concept'));
+      document.getElementById('btn-import-sets-def').addEventListener('click', () => openImportPasteModal('def-calc'));
+      document.getElementById('btn-import-sets-off').addEventListener('click', () => openImportPasteModal('off-calc'));
+      document.getElementById('btn-import-team').addEventListener('click', () => openImportPasteModal('team'));
+      document.getElementById('btn-close-import-paste').addEventListener('click', () => document.getElementById('modal-import-paste').classList.add('hidden'));
+      document.getElementById('btn-cancel-import-paste').addEventListener('click', () => document.getElementById('modal-import-paste').classList.add('hidden'));
+
+      document.getElementById('import-paste-text').addEventListener('input', e => {
+        const parsed = parseShowdownPaste(e.target.value);
+        document.getElementById('import-paste-detected').textContent = parsed.length
+          ? `${parsed.length} set${parsed.length > 1 ? 's' : ''} detected: ${parsed.map(s => s.speciesName).join(', ')}`
+          : '0 sets detected';
+      });
+
+      document.getElementById('btn-fetch-pokepaste').addEventListener('click', async () => {
+        const rawUrl = document.getElementById('import-paste-url').value.trim();
+        const st = document.getElementById('import-paste-status');
+        if (!rawUrl) { showToast('Enter a pokepast.es URL first'); return; }
+        const m = rawUrl.match(/pokepast\.es\/([a-zA-Z0-9]+)/);
+        if (!m) {
+          st.className = 'text-xs px-3 py-2 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-300';
+          st.textContent = 'Please enter a valid pokepast.es URL (e.g. https://pokepast.es/abc123).';
+          st.classList.remove('hidden');
+          return;
+        }
+        const fetchUrl = `https://pokepast.es/${m[1]}/raw`;
+        st.className = 'text-xs px-3 py-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-300';
+        st.textContent = 'Fetching PokéPaste...';
+        st.classList.remove('hidden');
+        try {
+          const resp = await fetch(fetchUrl);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const txt = await resp.text();
+          document.getElementById('import-paste-text').value = txt;
+          document.getElementById('import-paste-text').dispatchEvent(new Event('input'));
+          st.className = 'text-xs px-3 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300';
+          st.textContent = 'Fetched PokéPaste successfully!';
+        } catch (err) {
+          st.className = 'text-xs px-3 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300';
+          st.textContent = 'Could not fetch pokepast.es directly (CORS/offline). Open the PokéPaste, click "Raw", and paste the text below.';
+        }
+      });
+
+      document.getElementById('btn-confirm-import-paste').addEventListener('click', async () => {
+        const sets = parseShowdownPaste(document.getElementById('import-paste-text').value);
+        if (!sets.length) { showToast('No valid Reg M-D Pokémon sets detected.'); return; }
+
+        if (importPasteMode === 'concept' || importPasteMode === 'team') {
+          const createdIds = [];
+          sets.forEach((s, idx) => {
+            const itemObj = ITEM_MAP[s.itemId];
+            const title = `${itemObj ? itemObj.name + ' ' : ''}${s.speciesName}`;
+            const noteParts = [];
+            if (s.teraType) noteParts.push(`Tera: ${s.teraType}`);
+            if (s.ivNote) noteParts.push(s.ivNote);
+            const c = {
+              id: 'c_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+              title,
+              pokemonId: s.pokemonId,
+              status: 'Testing',
+              itemId: s.itemId || '',
+              ability: s.ability || '',
+              nature: s.nature || 'Serious',
+              stats: s.spreadStr || '0 HP',
+              speedTier: '',
+              moves: s.moves.slice(0, 4),
+              synergyNotes: '',
+              goodVsNotes: '',
+              badVsNotes: '',
+              gameplanNotes: '',
+              notes: noteParts.join(' · '),
+              updatedAt: Date.now()
+            };
+            concepts.unshift(c);
+            createdIds.push(c.id);
+          });
+          saveConcepts();
+          renderConcepts();
+          if (typeof populateConceptDefenderSelect === 'function') populateConceptDefenderSelect();
+          if (typeof populateOffenseConceptSelect === 'function') populateOffenseConceptSelect();
+          if (typeof populateSpeedConceptSelect === 'function') populateSpeedConceptSelect();
+
+          if (importPasteMode === 'team') {
+            const tName = document.getElementById('import-paste-team-name').value.trim() || `Imported Team ${teams.length + 1}`;
+            const nt = createEmptyTeam(tName);
+            createdIds.slice(0, 6).forEach((cid, i) => {
+              nt.slots[i] = { conceptId: cid, itemId: null, ability: '', nature: '', stats: '', moves: null, notes: '' };
+            });
+            teams.push(nt);
+            activeTeamId = nt.id;
+            saveTeams();
+            renderTeamBuilder();
+            showToast(`Imported team "${tName}" (${Math.min(6, createdIds.length)} slots)`);
+          } else {
+            showToast(`Imported ${createdIds.length} concept${createdIds.length > 1 ? 's' : ''}`);
+          }
+        } else if (importPasteMode === 'def-calc') {
+          let addedCount = 0;
+          for (let i = 0; i < sets.length; i++) {
+            const s = sets[i];
+            const meta = await ensurePokemonStats(s.pokemonId);
+            const monTypes = (meta?.types || []).map(t => String(t).toLowerCase());
+            const abLow = (s.ability || '').toLowerCase();
+            const isAdaptability = abLow === 'adaptability';
+            const itemNorm = normalizeLookupKey(s.itemName || '');
+            const isBand = itemNorm === 'choiceband';
+            const isSpecs = itemNorm === 'choicespecs';
+            const isLifeOrb = itemNorm === 'lifeorb';
+            const typeBoost = TYPE_BOOST_ITEMS[itemNorm] || '';
+
+            s.moves.filter(Boolean).forEach((mvName, mIdx) => {
+              const m = MOVE_BY_NAME[mvName.toLowerCase()];
+              if (!m || !m.bp || m.bp <= 0 || m.cat === 'Status') return;
+              const isPhys = m.cat === 'Physical';
+              const baseAtk = meta ? (isPhys ? meta.atk : meta.spa) : 100;
+              const ev = isPhys ? s.sp.atk : s.sp.spa;
+              const nat = isPhys ? (s.plusStat === 'atk') : (s.plusStat === 'spa');
+
+              let moveType = m.type;
+              let bp = m.bp;
+              let abilityMult = 1.0;
+              if (moveType === 'Normal' && (abLow === 'aerilate' || abLow === 'pixilate' || abLow === 'refrigerate' || abLow === 'galvanize')) {
+                moveType = abLow === 'aerilate' ? 'Flying' : abLow === 'pixilate' ? 'Fairy' : abLow === 'refrigerate' ? 'Ice' : 'Electric';
+                bp = Math.round(bp * 1.2);
+              }
+              if (abLow === 'transistor' && moveType === 'Electric') abilityMult *= 1.3;
+              if (abLow === "dragon's maw" && moveType === 'Dragon') abilityMult *= 1.5;
+              if (abLow === 'steelworker' && moveType === 'Steel') abilityMult *= 1.5;
+
+              let itemMult = 1.0;
+              if (isPhys && isBand) itemMult = 1.5;
+              else if (!isPhys && isSpecs) itemMult = 1.5;
+              else if (isLifeOrb) itemMult = 1.3;
+              else if (typeBoost && typeBoost.toLowerCase() === moveType.toLowerCase()) itemMult = 1.2;
+
+              const mult = Number((itemMult * abilityMult).toFixed(2));
+              const isStab = monTypes.includes(moveType.toLowerCase());
+              const stab = isStab ? (isAdaptability ? 2.0 : 1.5) : 1.0;
+              const statLabel = isPhys ? 'Atk' : 'SpA';
+              const itemPrefix = s.itemName ? `${s.itemName} ` : '';
+
+              expectedAttacks.unshift({
+                id: 'atk_imp_' + Date.now() + '_' + i + '_' + mIdx + '_' + Math.random().toString(36).slice(2, 5),
+                atkId: s.pokemonId,
+                label: `${ev}${nat ? '+' : ''} ${statLabel} ${itemPrefix}${s.speciesName}`,
+                move: m.name,
+                moveType,
+                cat: m.cat,
+                bp,
+                baseAtk,
+                ev,
+                nat,
+                mult,
+                stab,
+                spread: !!m.spread
+              });
+              addedCount++;
+            });
+          }
+          saveCalcs();
+          renderCalcDb();
+          showToast(`Added ${addedCount} non-status attack${addedCount !== 1 ? 's' : ''} from ${sets.length} Pokémon`);
+        } else if (importPasteMode === 'off-calc') {
+          let added = 0;
+          for (let i = 0; i < sets.length; i++) {
+            const s = sets[i];
+            await ensurePokemonStats(s.pokemonId);
+            const natDef = s.plusStat === 'def';
+            const natSpd = s.plusStat === 'spd';
+            const defaultAv = s.itemId === 'assault-vest';
+            const lbl = `${s.sp.hp} HP / ${s.sp.def}${natDef ? '+' : ''} Def / ${s.sp.spd}${natSpd ? '+' : ''} SpD${defaultAv ? ' (AV)' : ''}`;
+            metaDefenders.unshift({
+              id: 'md_imp_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+              monId: s.pokemonId,
+              label: lbl,
+              hpSp: s.sp.hp,
+              defSp: s.sp.def,
+              spdSp: s.sp.spd,
+              natDef,
+              natSpd,
+              defaultAv
+            });
+            added++;
+          }
+          saveMetaDefenders();
+          renderOffenseCalc();
+          showToast(`Imported ${added} metagame defender${added !== 1 ? 's' : ''}`);
+        }
+
+        document.getElementById('modal-import-paste').classList.add('hidden');
       });
 
     });
