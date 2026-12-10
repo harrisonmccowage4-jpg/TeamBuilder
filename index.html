@@ -346,11 +346,20 @@
               <span class="text-xs font-semibold text-cyan-400 shrink-0">Search Pokémon</span>
             </button>
           </div>
-          <div class="col-span-2">
-            <label class="block text-slate-300 font-semibold mb-1">Select Move from Reg M-D Database</label>
+          <div class="col-span-2 space-y-2">
+            <label class="block text-slate-300 font-semibold">Select Move(s) from Reg M-D Database</label>
             <div class="flex gap-2">
-              <input id="add-atk-move" type="text" placeholder="Click Search Move or type custom..." class="flex-1 px-3 py-2 rounded-lg bg-surface-800 border border-slate-700 text-white" />
+              <input id="add-atk-move" type="text" placeholder="Search or type move..." class="flex-1 px-3 py-2 rounded-lg bg-surface-800 border border-slate-700 text-white" />
               <button id="btn-pick-attack-move" type="button" class="px-3 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 font-semibold shrink-0 transition">Search Move</button>
+              <button id="btn-queue-attack-move" type="button" class="px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 font-semibold shrink-0 transition" title="Queue this move so you can add multiple attacks from this Pokémon at once">+ Queue</button>
+            </div>
+            <div id="add-atk-quick-matches" class="hidden max-h-28 overflow-y-auto bg-surface-950 border border-slate-700 rounded-lg p-1.5 space-y-1"></div>
+            <div id="add-atk-queue-wrap" class="hidden bg-surface-800/70 border border-emerald-500/30 rounded-lg p-2 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-emerald-300">Queued Attacks (<span id="add-atk-queue-count">0</span>)</span>
+                <button id="btn-clear-atk-queue" type="button" class="text-slate-400 hover:text-rose-300 text-[10px]">Clear Queue</button>
+              </div>
+              <div id="add-atk-queue-list" class="flex flex-wrap gap-1.5"></div>
             </div>
           </div>
           <div>
@@ -1819,10 +1828,10 @@
       savePinnedCalcDocs();
     }
 
-    function formatKoSuffix(minPct, maxPct, crit = false) {
+    function formatKoSuffix(minPct, maxPct, ohkoChance = 0) {
       if (maxPct === 0) return 'does nothing (Immune)';
       if (minPct >= 100) return 'guaranteed OHKO';
-      if (maxPct >= 100) return 'chance to OHKO';
+      if (maxPct >= 100) return ohkoChance > 0 ? `${ohkoChance}% chance to OHKO` : 'chance to OHKO';
       if (minPct >= 50) return 'guaranteed 2HKO';
       if (maxPct >= 50) return 'chance to 2HKO';
       if (minPct >= 33.4) return 'guaranteed 3HKO';
@@ -3112,9 +3121,10 @@
       try { localStorage.setItem(CALC_STORAGE_KEY, JSON.stringify(expectedAttacks)); } catch (e) {}
     }
 
-    function classifyRoll(minPct, maxPct) {
+    function classifyRoll(minPct, maxPct, ohkoChance = 0) {
       if (maxPct === 0) return { key: 'immune', label: 'Immune (0x)', isClose: false, cls: 'bg-slate-800 text-slate-400 border-slate-700', cardRing: 'border-slate-800 opacity-75' };
       if (minPct >= 100) return { key: 'ohko', label: 'Guaranteed OHKO', isClose: false, cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40', cardRing: 'border-slate-800' };
+      if (maxPct >= 100) return { key: 'close-ohko', label: ohkoChance > 0 ? `${ohkoChance}% OHKO Roll` : 'Possible OHKO (Roll)', isClose: true, cls: 'bg-amber-500/20 text-amber-300 border-amber-400/50', cardRing: 'border-amber-500/60 shadow-lg shadow-amber-500/10' };
       if (maxPct >= 85) return { key: 'close-ohko', label: 'Close to OHKO (Roll)', isClose: true, cls: 'bg-amber-500/20 text-amber-300 border-amber-400/50', cardRing: 'border-amber-500/60 shadow-lg shadow-amber-500/10' };
       if (minPct >= 50) return { key: '2hko', label: 'Guaranteed 2HKO', isClose: false, cls: 'bg-sky-500/15 text-sky-300 border-sky-500/40', cardRing: 'border-slate-800' };
       if (maxPct >= 42) return { key: 'close-2hko', label: 'Close to 2HKO (Roll)', isClose: true, cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/50', cardRing: 'border-cyan-500/60 shadow-lg shadow-cyan-500/10' };
@@ -3569,13 +3579,21 @@
       const maxDmg = applyPostRoll(baseDmg);
       const minPct = Number(((minDmg / HP) * 100).toFixed(1));
       const maxPct = Number(((maxDmg / HP) * 100).toFixed(1));
+      let koCount = 0;
+      if (minDmg >= HP) koCount = 16;
+      else if (maxDmg >= HP) {
+        for (let r = 85; r <= 100; r++) {
+          if (applyPostRoll(Math.floor((baseDmg * r) / 100)) >= HP) koCount++;
+        }
+      }
+      const ohkoChance = koCount === 16 ? 100 : (koCount > 0 ? Number(((koCount / 16) * 100).toFixed(1)) : 0);
 
       const tags = [`${eff}x`];
       if (weatherMult !== 1) tags.push(weather.toUpperCase());
       if (terrainMult !== 1) tags.push(terrain.toUpperCase());
       if (screenMult !== 1) tags.push(atk.cat === 'Physical' ? 'Reflect' : 'Screen');
       if (berryMult !== 1) tags.push('Berry');
-      return { minPct, maxPct, minDmg, maxDmg, HP, eff, tags };
+      return { minPct, maxPct, minDmg, maxDmg, HP, eff, tags, ohkoChance };
     }
 
     // Find survival spreads (Min Total SP, Max HP first, Max Def/SpD first) so maxDmg < HP (under 100%)
@@ -3664,7 +3682,7 @@
 
       const results = expectedAttacks.map(atk => {
         const res = computeAttackAgainstDefender(atk);
-        const tier = classifyRoll(res.minPct, res.maxPct);
+        const tier = classifyRoll(res.minPct, res.maxPct, res.ohkoChance);
         return { atk, res, tier };
       });
 
@@ -3739,7 +3757,7 @@
               const defStatTxt = `${hpEv} HP / ${atk.cat === 'Physical' ? defEv + (document.getElementById('def-nat-def').checked ? '+' : '') + ' Def' : spdEv + (document.getElementById('def-nat-spd').checked ? '+' : '') + ' SpD'}`;
               const defItemTxt = document.getElementById('def-item-effect').value === 'av' ? ' Assault Vest' : '';
               const modTxt = res.tags.filter(t => !t.endsWith('x')).join(', ');
-              const lineStr = `${atk.label} ${atk.move} vs. ${defStatTxt}${defItemTxt} ${defName}${modTxt ? ' (' + modTxt + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
+              const lineStr = `${atk.label} ${atk.move} vs. ${defStatTxt}${defItemTxt} ${defName}${modTxt ? ' (' + modTxt + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct, res.ohkoChance)}`;
               const defConceptId = document.getElementById('calc-concept-select')?.value || defName;
               const defConceptTitle = document.getElementById('calc-concept-select')?.selectedOptions?.[0]?.textContent || defName;
               const atkSpeciesName = atkMon ? atkMon.name : atk.atkId;
@@ -4335,10 +4353,18 @@
 
       const minDmg = applyPost(Math.floor((baseDmg * 85) / 100));
       const maxDmg = applyPost(baseDmg);
+      let koCount = 0;
+      if (minDmg >= HP) koCount = 16;
+      else if (maxDmg >= HP) {
+        for (let r = 85; r <= 100; r++) {
+          if (applyPost(Math.floor((baseDmg * r) / 100)) >= HP) koCount++;
+        }
+      }
+      const ohkoChance = koCount === 16 ? 100 : (koCount > 0 ? Number(((koCount / 16) * 100).toFixed(1)) : 0);
       return {
         minPct: Number(((minDmg / HP) * 100).toFixed(1)),
         maxPct: Number(((maxDmg / HP) * 100).toFixed(1)),
-        minDmg, maxDmg, eff
+        minDmg, maxDmg, eff, ohkoChance
       };
     }
 
@@ -4453,7 +4479,7 @@
         const moveResults = resolvedMoves.map(m => {
           if (!m.bp) return { move: m, res: null, tier: null };
           const res = computeSingleMoveVsDefender(m, atkMeta, atkConfig, defObj, mod);
-          const tier = res ? classifyRoll(res.minPct, res.maxPct) : null;
+          const tier = res ? classifyRoll(res.minPct, res.maxPct, res.ohkoChance) : null;
           return { move: m, res, tier };
         });
 
@@ -4510,7 +4536,7 @@
               if (mod.weather !== 'none') activeMods.push('in ' + mod.weather);
               if (mod.terrain !== 'none') activeMods.push('on ' + mod.terrain + ' Terrain');
               if (mod.crit) activeMods.push('Crit');
-              const offLine = `${atkSpTxt}${atkItemTxt} ${atkMonName} ${move.name} vs. ${defObj.label} ${defMonName}${activeMods.length ? ' (' + activeMods.join(', ') + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
+              const offLine = `${atkSpTxt}${atkItemTxt} ${atkMonName} ${move.name} vs. ${defObj.label} ${defMonName}${activeMods.length ? ' (' + activeMods.join(', ') + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct, res.ohkoChance)}`;
               const offPinKey = `off_${c.id}_${defObj.id}_${move.name}`;
               if (pinnedCalcDocs.has(offPinKey)) { const prev = pinnedCalcDocs.get(offPinKey); pinnedCalcDocs.set(offPinKey, { section: 'off', concept: c.title, species: defMonName, text: offLine, priority: !!prev.priority }); }
               const isOffPrio = !!pinnedCalcDocs.get(offPinKey)?.priority;
@@ -5198,34 +5224,137 @@
         renderCalcDb();
       });
       document.getElementById('btn-pick-attack-mon').addEventListener('click', () => openPicker('attack-pokemon', 'addAttackPokemonId'));
+      let queuedAttackMoves = [];
+
+      function renderAttackQueue() {
+        const wrap = document.getElementById('add-atk-queue-wrap');
+        const list = document.getElementById('add-atk-queue-list');
+        const cnt = document.getElementById('add-atk-queue-count');
+        const btn = document.getElementById('btn-confirm-add-attack');
+        cnt.textContent = queuedAttackMoves.length;
+        wrap.classList.toggle('hidden', queuedAttackMoves.length === 0);
+        btn.textContent = queuedAttackMoves.length > 0 ? `Add ${queuedAttackMoves.length} Attack${queuedAttackMoves.length > 1 ? 's' : ''}` : 'Add Attack';
+        list.innerHTML = queuedAttackMoves.map((m, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-900 border border-slate-700 text-[11px] text-slate-100">
+            <span class="font-semibold">${escapeHtml(m.move)}</span>
+            <span class="text-[10px] text-cyan-300">${m.bp} BP · ${m.stab}x</span>
+            <button type="button" data-rm-q-atk="${idx}" class="text-slate-400 hover:text-rose-400 font-bold">&times;</button>
+          </span>
+        `).join('');
+      }
+
+      function readCurrentMoveForQueue() {
+        return {
+          move: document.getElementById('add-atk-move').value.trim() || 'Attack',
+          moveType: document.getElementById('add-atk-type').value,
+          cat: document.getElementById('add-atk-cat').value,
+          bp: Number(document.getElementById('add-atk-bp').value) || 80,
+          stab: Number(document.getElementById('add-atk-stab').value) || 1.5,
+          spread: document.getElementById('add-atk-spread').checked
+        };
+      }
+
+      document.getElementById('add-atk-move').addEventListener('input', e => {
+        const q = e.target.value.trim().toLowerCase();
+        const box = document.getElementById('add-atk-quick-matches');
+        if (!q || q.length < 2) { box.classList.add('hidden'); return; }
+        const matches = MOVE_LIST.filter(m => m.bp > 0 && m.name.toLowerCase().includes(q)).slice(0, 8);
+        if (!matches.length) { box.classList.add('hidden'); return; }
+        box.classList.remove('hidden');
+        box.innerHTML = matches.map(m => `
+          <div class="flex items-center justify-between gap-2 px-2 py-1 rounded hover:bg-surface-800 text-[11px]">
+            <button type="button" data-fill-q-move="${m.id}" class="flex-1 text-left text-white truncate">${escapeHtml(m.name)} <span class="text-[10px] text-slate-400">(${m.type} · ${m.cat} · ${m.bp} BP)</span></button>
+            <button type="button" data-add-q-move="${m.id}" class="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-300 font-bold text-[10px] shrink-0">+ Queue</button>
+          </div>
+        `).join('');
+      });
+
+      document.getElementById('add-atk-quick-matches').addEventListener('click', e => {
+        const fillBtn = e.target.closest('button[data-fill-q-move]');
+        const addBtn = e.target.closest('button[data-add-q-move]');
+        const mId = (fillBtn || addBtn)?.dataset.fillQMove || (fillBtn || addBtn)?.dataset.addQMove;
+        if (!mId) return;
+        const m = MOVE_MAP[mId];
+        if (!m) return;
+        const meta = META_BASE_STATS[window.addAttackPokemonId];
+        const isStab = meta && meta.types.map(t => t.toLowerCase()).includes(m.type.toLowerCase());
+        const stabVal = isStab ? 1.5 : 1.0;
+        if (addBtn) {
+          queuedAttackMoves.push({ move: m.name, moveType: m.type, cat: m.cat, bp: m.bp, stab: stabVal, spread: !!m.spread });
+          renderAttackQueue();
+          document.getElementById('add-atk-move').value = '';
+          document.getElementById('add-atk-quick-matches').classList.add('hidden');
+        } else {
+          document.getElementById('add-atk-move').value = m.name;
+          document.getElementById('add-atk-type').value = m.type;
+          document.getElementById('add-atk-cat').value = m.cat;
+          document.getElementById('add-atk-bp').value = m.bp;
+          document.getElementById('add-atk-stab').value = String(stabVal);
+          document.getElementById('add-atk-spread').checked = !!m.spread;
+          syncAttackBaseStatInput();
+          document.getElementById('add-atk-quick-matches').classList.add('hidden');
+        }
+      });
+
+      document.getElementById('btn-queue-attack-move').addEventListener('click', () => {
+        const mv = readCurrentMoveForQueue();
+        if (!mv.move || mv.move === 'Attack') { showToast('Enter or select a move first'); return; }
+        queuedAttackMoves.push(mv);
+        renderAttackQueue();
+        document.getElementById('add-atk-move').value = '';
+      });
+      document.getElementById('add-atk-queue-list').addEventListener('click', e => {
+        const rm = e.target.closest('button[data-rm-q-atk]');
+        if (!rm) return;
+        queuedAttackMoves.splice(Number(rm.dataset.rmQAtk), 1);
+        renderAttackQueue();
+      });
+      document.getElementById('btn-clear-atk-queue').addEventListener('click', () => {
+        queuedAttackMoves = [];
+        renderAttackQueue();
+      });
+
+      document.getElementById('btn-open-add-attack').addEventListener('click', () => {
+        queuedAttackMoves = [];
+        renderAttackQueue();
+        document.getElementById('add-atk-quick-matches').classList.add('hidden');
+      });
+
       document.getElementById('btn-pick-attack-move').addEventListener('click', () => openPicker('move', 'addAttackMove'));
       document.getElementById('add-atk-cat').addEventListener('change', syncAttackBaseStatInput);
       document.getElementById('btn-confirm-add-attack').addEventListener('click', () => {
         const atkId = window.addAttackPokemonId;
         const monName = POKEMON_MAP[atkId]?.name || atkId;
+        const meta = META_BASE_STATS[atkId];
         const ev = Number(document.getElementById('add-atk-ev').value) ?? 32;
         const nat = document.getElementById('add-atk-nat').checked;
         const mult = Number(document.getElementById('add-atk-mult').value) || 1;
         const multLabel = mult === 1.5 ? 'Choice ' : mult === 1.3 ? 'Life Orb ' : mult === 1.2 ? 'Boosted ' : '';
-        expectedAttacks.unshift({
-          id: 'atk_' + Date.now(),
-          atkId,
-          label: `${ev}${nat ? '+' : ''} ${multLabel}${monName}`,
-          move: document.getElementById('add-atk-move').value.trim() || 'Attack',
-          moveType: document.getElementById('add-atk-type').value,
-          cat: document.getElementById('add-atk-cat').value,
-          bp: Number(document.getElementById('add-atk-bp').value) || 80,
-          baseAtk: Number(document.getElementById('add-atk-base').value) || 100,
-          ev,
-          nat,
-          mult,
-          stab: Number(document.getElementById('add-atk-stab').value) || 1.5,
-          spread: document.getElementById('add-atk-spread').checked
+        const listToAdd = queuedAttackMoves.length ? [...queuedAttackMoves] : [readCurrentMoveForQueue()];
+        listToAdd.reverse().forEach((item, idx) => {
+          const baseAtk = meta ? (item.cat === 'Physical' ? meta.atk : meta.spa) : (Number(document.getElementById('add-atk-base').value) || 100);
+          expectedAttacks.unshift({
+            id: 'atk_' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 5),
+            atkId,
+            label: `${ev}${nat ? '+' : ''} ${multLabel}${monName}`,
+            move: item.move,
+            moveType: item.moveType,
+            cat: item.cat,
+            bp: item.bp,
+            baseAtk,
+            ev,
+            nat,
+            mult,
+            stab: item.stab,
+            spread: item.spread
+          });
         });
+        queuedAttackMoves = [];
+        renderAttackQueue();
         saveCalcs();
         renderCalcDb();
         document.getElementById('modal-add-attack').classList.add('hidden');
-        showToast('Added expected attack');
+        showToast(`Added ${listToAdd.length} expected attack${listToAdd.length > 1 ? 's' : ''}`);
       });
       document.getElementById('calc-db-grid').addEventListener('click', e => {
         const intBtn = e.target.closest('button[data-def-atk-int]');
@@ -6467,4 +6596,3 @@
   </script>
 </body>
 </html>
-```
