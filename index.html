@@ -290,6 +290,8 @@
               <label class="inline-flex items-center gap-1 cursor-pointer"><input id="field-reflect" type="checkbox" class="accent-amber-400" /><span>Reflect</span></label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input id="field-lightscreen" type="checkbox" class="accent-amber-400" /><span>Light Screen</span></label>
               <label class="inline-flex items-center gap-1 cursor-pointer"><input id="field-intimidate" type="checkbox" class="accent-amber-400" /><span>Intimidate (-1 Atk)</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="field-grassy-seed" type="checkbox" class="accent-emerald-400" /><span>Grassy Seed (+1 Def)</span></label>
+              <label class="inline-flex items-center gap-1 cursor-pointer"><input id="field-psychic-seed" type="checkbox" class="accent-violet-400" /><span>Psychic Seed (+1 SpD)</span></label>
             </div>
           </div>
         </div>
@@ -388,6 +390,8 @@
             <select id="add-atk-stab" class="w-full px-3 py-2 rounded-lg bg-surface-800 border border-slate-700 text-white">
               <option value="1.5">1.5x STAB</option>
               <option value="2">2.0x Adaptability</option>
+              <option value="1.95">1.95x STAB + Transistor (1.5 × 1.3)</option>
+              <option value="2.25">2.25x STAB + Dragon's Maw (1.5 × 1.5)</option>
               <option value="1">1.0x Non-STAB</option>
             </select>
           </div>
@@ -557,7 +561,8 @@
                 <select id="off-ability-mult" class="w-full px-2 py-1.5 rounded-lg bg-surface-900 border border-slate-700 text-slate-200">
                   <option value="none">Standard</option>
                   <option value="adaptability">Adaptability (2.0x STAB)</option>
-                  <option value="transistor">Transistor / Dragon's Maw (1.3x)</option>
+                  <option value="transistor">Transistor (1.3x Electric + STAB)</option>
+                  <option value="dragonsmaw">Dragon's Maw (1.5x Dragon + STAB)</option>
                   <option value="ate">Aerilate / Pixilate (1.2x Normal→Type)</option>
                 </select>
               </div>
@@ -1825,25 +1830,38 @@
     }
 
     function getGroupedCalcDoc() {
-      // Group by Concept Title -> Opponent/Target Species Subheading
+      const highPriority = [];
       const byConcept = new Map();
-      pinnedCalcDocs.forEach(entry => {
-        const title = entry.concept || 'General Calcs';
-        const species = entry.species || 'Other';
-        if (!byConcept.has(title)) byConcept.set(title, new Map());
-        const spMap = byConcept.get(title);
-        if (!spMap.has(species)) spMap.set(species, []);
-        spMap.get(species).push(entry);
+      pinnedCalcDocs.forEach((entry, key) => {
+        const item = { ...entry, key };
+        if (entry.priority) {
+          highPriority.push(item);
+        } else {
+          const title = entry.concept || 'General Calcs';
+          const species = entry.species || 'Other';
+          if (!byConcept.has(title)) byConcept.set(title, new Map());
+          const spMap = byConcept.get(title);
+          if (!spMap.has(species)) spMap.set(species, []);
+          spMap.get(species).push(item);
+        }
       });
-      return byConcept;
+      return { highPriority, byConcept };
     }
 
     function buildCalcDocText() {
       if (pinnedCalcDocs.size === 0) {
-        return 'No calcs checked yet. Tick the checkbox on any calc in Damage Calc DB, Offensive Calc, or Speed Tiers.';
+        return 'No calcs checked yet. Tick the checkbox on any calc (double-click or click ★ for High Priority).';
       }
-      const byConcept = getGroupedCalcDoc();
+      const { highPriority, byConcept } = getGroupedCalcDoc();
       const out = ['=== Pokémon VGC Regulation M-D — Calc Sheet ===', ''];
+      if (highPriority.length) {
+        out.push('★ HIGH PRIORITY CALCS');
+        highPriority.forEach(e => {
+          const tag = e.section === 'off' ? '[OFF]' : e.section === 'def' ? '[DEF]' : '[SPD]';
+          out.push(`  ★ ${tag} [${e.concept || 'General'}] ${e.text}`);
+        });
+        out.push('');
+      }
       byConcept.forEach((spMap, conceptTitle) => {
         out.push(`# ${conceptTitle}`);
         spMap.forEach((entries, species) => {
@@ -1862,11 +1880,29 @@
       const wrap = document.getElementById('calc-doc-visual');
       if (!wrap) return;
       if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) {
-        wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No calcs checked yet. Tick the checkbox on any calc in <strong>Damage Calc DB</strong>, <strong>Offensive Calc</strong>, or <strong>Speed Tiers</strong>.</div>`;
+        wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No calcs checked yet. Tick the checkbox on any calc (double-click checkbox or click ★ for High Priority).</div>`;
         return;
       }
-      const byConcept = getGroupedCalcDoc();
+      const { highPriority, byConcept } = getGroupedCalcDoc();
       const blocks = [];
+      if (highPriority.length) {
+        const hpRows = highPriority.map(e => {
+          const badge = e.section === 'off'
+            ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40 shrink-0">OFF</span>'
+            : e.section === 'def'
+              ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">DEF</span>'
+              : '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0">SPD</span>';
+          return `<div class="flex items-start justify-between gap-2 text-xs text-slate-100 py-1 border-b border-amber-500/15 last:border-0"><div class="flex items-start gap-2 min-w-0">${badge}<span class="font-mono text-[11px] leading-relaxed"><strong class="text-amber-300">[${escapeHtml(e.concept || 'General')}]</strong> ${escapeHtml(e.text)}</span></div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="text-amber-300 hover:text-slate-400 text-xs shrink-0" title="Remove from High Priority">★</button></div>`;
+        }).join('');
+        blocks.push(`
+          <div class="bg-amber-500/10 border border-amber-400/50 rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-amber-400/30 pb-2">
+              <h4 class="text-sm font-extrabold text-amber-300">★ High Priority Calcs</h4>
+              <span class="text-[10px] font-semibold text-amber-200 uppercase tracking-wider">${highPriority.length} pinned</span>
+            </div>
+            <div class="space-y-1">${hpRows}</div>
+          </div>`);
+      }
       byConcept.forEach((spMap, conceptTitle) => {
         const spBlocks = [];
         spMap.forEach((entries, species) => {
@@ -1876,7 +1912,7 @@
               : e.section === 'def'
                 ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">DEF</span>'
                 : '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 shrink-0">SPD</span>';
-            return `<div class="flex items-start gap-2 text-xs text-slate-200 py-1">${badge}<span class="font-mono text-[11px] leading-relaxed">${escapeHtml(e.text)}</span></div>`;
+            return `<div class="flex items-start justify-between gap-2 text-xs text-slate-200 py-1"><div class="flex items-start gap-2 min-w-0">${badge}<span class="font-mono text-[11px] leading-relaxed">${escapeHtml(e.text)}</span></div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="text-slate-500 hover:text-amber-300 text-xs shrink-0" title="Move to High Priority">☆</button></div>`;
           }).join('');
           spBlocks.push(`
             <div class="bg-surface-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
@@ -1918,7 +1954,7 @@
     async function downloadCalcDocPNG() {
       if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) { showToast('Check at least one calc or include the Speed Graph first'); return; }
       showToast('Rendering PNG with sprites...');
-      const byConcept = getGroupedCalcDoc();
+      const { highPriority, byConcept } = getGroupedCalcDoc();
       const width = 1080;
       const pad = 36;
       const maxTextW = width - pad * 2 - 70;
@@ -1941,6 +1977,16 @@
 
       const drawList = [];
       let y = 92;
+      if (highPriority.length) {
+        drawList.push({ kind: 'prio_header', y, text: '★ HIGH PRIORITY CALCS' });
+        y += 36;
+        highPriority.forEach(e => {
+          const lines = wrapLines(`[${e.concept || 'General'}] ${e.text}`, '13px Inter, system-ui, sans-serif');
+          drawList.push({ kind: 'entry', y, section: e.section, lines, priority: true });
+          y += lines.length * 19 + 8;
+        });
+        y += 14;
+      }
       byConcept.forEach((spMap, conceptTitle) => {
         drawList.push({ kind: 'concept', y, text: conceptTitle });
         y += 38;
@@ -1993,7 +2039,16 @@
 
       // Draw text calcs
       drawList.forEach(item => {
-        if (item.kind === 'concept') {
+        if (item.kind === 'prio_header') {
+          ctx.fillStyle = '#451a03';
+          ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
+          ctx.strokeStyle = '#f59e0b';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(pad, item.y - 22, width - pad * 2, 30);
+          ctx.fillStyle = '#fcd34d';
+          ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+          ctx.fillText(item.text, pad + 12, item.y - 2);
+        } else if (item.kind === 'concept') {
           ctx.fillStyle = '#172033';
           ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
           ctx.fillStyle = '#38bdf8';
@@ -3377,6 +3432,10 @@
       }
       if (c.itemId === 'assault-vest') document.getElementById('def-item-effect').value = 'av';
       else document.getElementById('def-item-effect').value = 'none';
+      const gsEl = document.getElementById('field-grassy-seed');
+      const psEl = document.getElementById('field-psychic-seed');
+      if (gsEl) gsEl.checked = c.itemId === 'grassy-seed';
+      if (psEl) psEl.checked = c.itemId === 'psychic-seed';
 
       // Parse HP / Def / SpD EVs from concept stats string (defaults to 0 if omitted)
       if (!skipSpread && c.id !== sharedCalcConceptId) { selectSharedCalcConcept(c.id); return; }
@@ -3405,10 +3464,17 @@
 
       document.getElementById('calc-concept-scope').addEventListener('change', populateConceptDefenderSelect);
       document.getElementById('calc-concept-select').addEventListener('change', e => selectSharedCalcConcept(e.target.value));
-      ['def-type-1','def-type-2','def-base-hp','def-item-effect','def-ev-hp','def-ev-atk','def-ev-def','def-ev-spa','def-ev-spe','def-base-def','def-nat-def','def-ev-spd','def-base-spd','def-nat-spd','field-weather','field-terrain','field-reflect','field-lightscreen','field-intimidate']
+      ['def-type-1','def-type-2','def-base-hp','def-item-effect','def-ev-hp','def-ev-atk','def-ev-def','def-ev-spa','def-ev-spe','def-base-def','def-nat-def','def-ev-spd','def-base-spd','def-nat-spd','field-weather','field-terrain','field-reflect','field-lightscreen','field-intimidate','field-grassy-seed','field-psychic-seed']
         .forEach(id => document.getElementById(id).addEventListener('input', renderCalcDb));
 
       populateConceptDefenderSelect();
+    }
+
+    // Per-attack transient modifier state for Defensive Calculations
+    const defAtkMods = {};
+    function getDefAtkMod(atkId) {
+      if (!defAtkMods[atkId]) defAtkMods[atkId] = { intimidate: false, weather: 'global', terrain: 'global' };
+      return defAtkMods[atkId];
     }
 
     // Official Gen 5-9 / Champions half-down rounding helper (4096-based fixed-point)
@@ -3429,14 +3495,21 @@
       const natSpd = (overrides && overrides.natSpd !== undefined) ? overrides.natSpd : (document.getElementById('def-nat-spd').checked ? 1.1 : 1.0);
       const itemEff = document.getElementById('def-item-effect').value;
 
-      const weather = document.getElementById('field-weather').value;
-      const terrain = document.getElementById('field-terrain').value;
+      const perMod = getDefAtkMod(atk.id);
+      const globalWeather = document.getElementById('field-weather').value;
+      const globalTerrain = document.getElementById('field-terrain').value;
+      const weather = perMod.weather === 'global' ? globalWeather : perMod.weather;
+      const terrain = perMod.terrain === 'global' ? globalTerrain : perMod.terrain;
       const reflect = document.getElementById('field-reflect').checked;
       const lightScreen = document.getElementById('field-lightscreen').checked;
-      const intimidate = document.getElementById('field-intimidate').checked;
+      const intimidate = document.getElementById('field-intimidate').checked || perMod.intimidate;
+      const grassySeed = document.getElementById('field-grassy-seed')?.checked;
+      const psychicSeed = document.getElementById('field-psychic-seed')?.checked;
 
       const HP = calcStat50(baseHp, evHp, 1.0, true);
       let D = atk.cat === 'Physical' ? calcStat50(baseDef, evDef, natDef, false) : calcStat50(baseSpd, evSpd, natSpd, false);
+      if (atk.cat === 'Physical' && grassySeed) D = pokeRound(D, 6144);
+      if (atk.cat === 'Special' && psychicSeed) D = pokeRound(D, 6144);
       if (atk.cat === 'Special' && itemEff === 'av') D = pokeRound(D, 6144);
       if (atk.cat === 'Special' && weather === 'sand' && (t1 === 'Rock' || t2 === 'Rock')) D = pokeRound(D, 6144);
       if (atk.cat === 'Physical' && weather === 'snow' && (t1 === 'Ice' || t2 === 'Ice')) D = pokeRound(D, 6144);
@@ -3448,6 +3521,8 @@
       else if (atk.mult === 1.3) finalItemMod4096 = 5324;
       else if (atk.mult === 1.2) finalItemMod4096 = 4915;
 
+      if (atk.stab === 1.95) A = pokeRound(A, 5325); // Transistor (1.3x)
+      else if (atk.stab === 2.25) A = pokeRound(A, 6144); // Dragon's Maw (1.5x)
       if (atk.cat === 'Physical' && intimidate) A = pokeRound(A, 2731);
 
       const eff = getEffectiveness(atk.moveType, t1, t2);
@@ -3479,7 +3554,7 @@
 
       function applyPostRoll(rollDmg) {
         let d = rollDmg;
-        if (atk.stab === 1.5) d = pokeRound(d, 6144);
+        if (atk.stab === 1.5 || atk.stab === 1.95 || atk.stab === 2.25) d = pokeRound(d, 6144);
         else if (atk.stab === 2.0) d = pokeRound(d, 8192);
         d = Math.floor(d * eff);
         if (terrainMult === 1.3) d = pokeRound(d, 5325);
@@ -3669,12 +3744,14 @@
               const defConceptTitle = document.getElementById('calc-concept-select')?.selectedOptions?.[0]?.textContent || defName;
               const atkSpeciesName = atkMon ? atkMon.name : atk.atkId;
               const pinKey = 'def_' + defConceptId + '_' + atk.id;
-              if (pinnedCalcDocs.has(pinKey)) pinnedCalcDocs.set(pinKey, { section: 'def', concept: defConceptTitle, species: atkSpeciesName, text: lineStr });
+              if (pinnedCalcDocs.has(pinKey)) { const prev = pinnedCalcDocs.get(pinKey); pinnedCalcDocs.set(pinKey, { section: 'def', concept: defConceptTitle, species: atkSpeciesName, text: lineStr, priority: !!prev.priority }); }
+              const isDefPrio = !!pinnedCalcDocs.get(pinKey)?.priority;
               return `
         <div class="bg-surface-900 border ${tier.cardRing} rounded-xl p-3.5 flex flex-col gap-2.5 transition">
           <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <input type="checkbox" data-pin-calc="${pinKey}" data-pin-sec="def" data-pin-concept="${escapeHtml(defConceptTitle)}" data-pin-species="${escapeHtml(atkSpeciesName)}" data-pin-line="${escapeHtml(lineStr)}" ${pinnedCalcDocs.has(pinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 cursor-pointer" />
+            <div class="flex items-center gap-1.5">
+              <input type="checkbox" data-pin-calc="${pinKey}" data-pin-sec="def" data-pin-concept="${escapeHtml(defConceptTitle)}" data-pin-species="${escapeHtml(atkSpeciesName)}" data-pin-line="${escapeHtml(lineStr)}" ${pinnedCalcDocs.has(pinKey) ? 'checked' : ''} title="Click to include in Calc Doc · Double-click for High Priority" class="accent-amber-400 cursor-pointer" />
+              <button type="button" data-prio-calc="${pinKey}" data-pin-sec="def" data-pin-concept="${escapeHtml(defConceptTitle)}" data-pin-species="${escapeHtml(atkSpeciesName)}" data-pin-line="${escapeHtml(lineStr)}" title="Toggle High Priority (appears at top of Calc Doc)" class="text-xs leading-none ${isDefPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isDefPrio ? '★' : '☆'}</button>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${tier.cls}">${tier.label}</span>
             </div>
             <div class="flex items-center gap-2">
@@ -3695,6 +3772,14 @@
               ${res.tags.map(tg => `<span class="px-1.5 py-0.5 rounded bg-surface-900 border border-slate-700 text-[10px] font-semibold text-slate-300">${tg}</span>`).join('')}
             </div>
           </div>
+          ${(() => {
+            const pm = getDefAtkMod(atk.id);
+            return `<div class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-800/70">
+              <button type="button" data-def-atk-int="${atk.id}" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${pm.intimidate ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-surface-900 border-slate-700 text-slate-400 hover:text-slate-200'}">Intimidate${pm.intimidate ? ' (-1)' : ''}</button>
+              <button type="button" data-def-atk-cycle="${atk.id}:weather" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${pm.weather !== 'global' ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-surface-900 border-slate-700 text-slate-400 hover:text-slate-200'}">Weather: ${pm.weather}</button>
+              <button type="button" data-def-atk-cycle="${atk.id}:terrain" class="px-2 py-0.5 rounded text-[10px] font-semibold border transition ${pm.terrain !== 'global' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-surface-900 border-slate-700 text-slate-400 hover:text-slate-200'}">Terrain: ${pm.terrain}</button>
+            </div>`;
+          })()}
           ${res.eff > 0 ? (() => {
             const spreads = findSurvivalSpreads(atk);
             const statLabel = atk.cat === 'Physical' ? 'Def' : 'SpD';
@@ -4091,7 +4176,8 @@
       if (!offMods[id]) {
         offMods[id] = {
           reflect: false, lightScreen: false, hh: false, av: Boolean(defObj?.defaultAv),
-          intimidate: false, crit: false, berry: false, weather: 'none', terrain: 'none', bulkMode: 'meta'
+          intimidate: false, crit: false, berry: false, grassySeed: false, psychicSeed: false,
+          weather: 'none', terrain: 'none', bulkMode: 'meta'
         };
       }
       return offMods[id];
@@ -4157,7 +4243,8 @@
       const abSel = document.getElementById('off-ability-mult');
       const abStr = (c.ability || '').toLowerCase();
       if (abStr.includes('adaptability')) abSel.value = 'adaptability';
-      else if (abStr.includes('transistor') || abStr.includes("dragon's maw")) abSel.value = 'transistor';
+      else if (abStr.includes('transistor')) abSel.value = 'transistor';
+      else if (abStr.includes("dragon's maw") || abStr.includes('dragons maw')) abSel.value = 'dragonsmaw';
       else if (abStr.includes('aerilate') || abStr.includes('pixilate')) abSel.value = 'ate';
       else abSel.value = 'none';
 
@@ -4177,6 +4264,8 @@
 
       const HP = calcStat50(defMeta.hp, hpSp, 1.0, true);
       let D = moveObj.cat === 'Physical' ? calcStat50(defMeta.def, defSp, natDef, false) : calcStat50(defMeta.spd, spdSp, natSpd, false);
+      if (moveObj.cat === 'Physical' && mod.grassySeed && !mod.crit) D = pokeRound(D, 6144);
+      if (moveObj.cat === 'Special' && mod.psychicSeed && !mod.crit) D = pokeRound(D, 6144);
       if (moveObj.cat === 'Special' && mod.av) D = pokeRound(D, 6144);
       if (moveObj.cat === 'Special' && mod.weather === 'sand' && defMeta.types.includes('Rock')) D = pokeRound(D, 6144);
       if (moveObj.cat === 'Physical' && mod.weather === 'snow' && defMeta.types.includes('Ice')) D = pokeRound(D, 6144);
@@ -4197,8 +4286,10 @@
       else if (atkConfig.itemMult === 1.3) finalItemMod4096 = 5324;
       else if (atkConfig.itemMult === 1.2) finalItemMod4096 = 4915;
 
-      if (atkConfig.abMult === 'transistor' && (moveType === 'Electric' || moveType === 'Dragon')) {
-        A = pokeRound(A, 5325);
+      if (atkConfig.abMult === 'transistor' && moveType === 'Electric') {
+        A = pokeRound(A, 5325); // 1.3x
+      } else if (atkConfig.abMult === 'dragonsmaw' && moveType === 'Dragon') {
+        A = pokeRound(A, 6144); // 1.5x
       }
       if (moveObj.cat === 'Physical' && mod.intimidate && !mod.crit) A = pokeRound(A, 2731);
 
@@ -4414,19 +4505,23 @@
               if (mod.lightScreen && move.cat === 'Special') activeMods.push('through Light Screen');
               if (mod.intimidate && move.cat === 'Physical') activeMods.push('at -1 Atk');
               if (mod.av && move.cat === 'Special') activeMods.push('vs. Assault Vest');
+              if (mod.grassySeed && move.cat === 'Physical' && !mod.crit) activeMods.push('vs. Grassy Seed (+1 Def)');
+              if (mod.psychicSeed && move.cat === 'Special' && !mod.crit) activeMods.push('vs. Psychic Seed (+1 SpD)');
               if (mod.weather !== 'none') activeMods.push('in ' + mod.weather);
               if (mod.terrain !== 'none') activeMods.push('on ' + mod.terrain + ' Terrain');
               if (mod.crit) activeMods.push('Crit');
               const offLine = `${atkSpTxt}${atkItemTxt} ${atkMonName} ${move.name} vs. ${defObj.label} ${defMonName}${activeMods.length ? ' (' + activeMods.join(', ') + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
               const offPinKey = `off_${c.id}_${defObj.id}_${move.name}`;
-              if (pinnedCalcDocs.has(offPinKey)) pinnedCalcDocs.set(offPinKey, { section: 'off', concept: c.title, species: defMonName, text: offLine });
+              if (pinnedCalcDocs.has(offPinKey)) { const prev = pinnedCalcDocs.get(offPinKey); pinnedCalcDocs.set(offPinKey, { section: 'off', concept: c.title, species: defMonName, text: offLine, priority: !!prev.priority }); }
+              const isOffPrio = !!pinnedCalcDocs.get(offPinKey)?.priority;
               return `
               <div class="px-2.5 py-2 rounded-xl bg-surface-800/70 border ${tier.isClose ? 'border-amber-400/50' : 'border-slate-700/80'} space-y-1">
                 <div class="flex items-center justify-between gap-1">
-                  <label class="inline-flex items-center gap-1.5 min-w-0 cursor-pointer">
-                    <input type="checkbox" data-pin-calc="${offPinKey}" data-pin-sec="off" data-pin-concept="${escapeHtml(c.title)}" data-pin-species="${escapeHtml(defMonName)}" data-pin-line="${escapeHtml(offLine)}" ${pinnedCalcDocs.has(offPinKey) ? 'checked' : ''} class="accent-amber-400 shrink-0" />
+                  <div class="inline-flex items-center gap-1 min-w-0">
+                    <input type="checkbox" data-pin-calc="${offPinKey}" data-pin-sec="off" data-pin-concept="${escapeHtml(c.title)}" data-pin-species="${escapeHtml(defMonName)}" data-pin-line="${escapeHtml(offLine)}" ${pinnedCalcDocs.has(offPinKey) ? 'checked' : ''} title="Click to include · Double-click for High Priority" class="accent-amber-400 shrink-0 cursor-pointer" />
+                    <button type="button" data-prio-calc="${offPinKey}" data-pin-sec="off" data-pin-concept="${escapeHtml(c.title)}" data-pin-species="${escapeHtml(defMonName)}" data-pin-line="${escapeHtml(offLine)}" title="Toggle High Priority" class="text-[11px] leading-none shrink-0 ${isOffPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isOffPrio ? '★' : '☆'}</button>
                     <span class="text-xs font-semibold text-white truncate">${escapeHtml(move.name)}</span>
-                  </label>
+                  </div>
                   <span class="text-[10px] text-slate-400 shrink-0">${res.eff}x</span>
                 </div>
                 <div class="flex items-center justify-between gap-1">
@@ -4451,6 +4546,8 @@
             ${modBtn('intimidate', 'Intimidate', mod.intimidate)}
             ${modBtn('crit', 'Crit', mod.crit)}
             ${modBtn('berry', 'Resist Berry', mod.berry)}
+            ${modBtn('grassySeed', 'Grassy Seed (+1 Def)', mod.grassySeed)}
+            ${modBtn('psychicSeed', 'Psychic Seed (+1 SpD)', mod.psychicSeed)}
             <button type="button" data-off-cycle="${defObj.id}:weather" class="px-2 py-0.5 rounded text-[10px] font-semibold border ${mod.weather !== 'none' ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-surface-900 border-slate-700 text-slate-400'}">Weather: ${mod.weather}</button>
             <button type="button" data-off-cycle="${defObj.id}:terrain" class="px-2 py-0.5 rounded text-[10px] font-semibold border ${mod.terrain !== 'none' ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-surface-900 border-slate-700 text-slate-400'}">Terrain: ${mod.terrain}</button>
           </div>
@@ -4916,11 +5013,13 @@
         const spdConceptTitle = document.getElementById('spd-concept-select')?.selectedOptions?.[0]?.textContent || mySpdName;
         const spdSpecies = r.mons.map(m => m.name).join(' / ');
         const spdPinKey = `spd_${spdConceptId}_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
-        if (pinnedCalcDocs.has(spdPinKey)) pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine });
+        if (pinnedCalcDocs.has(spdPinKey)) { const prev = pinnedCalcDocs.get(spdPinKey); pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine, priority: !!prev.priority }); }
+        const isSpdPrio = !!pinnedCalcDocs.get(spdPinKey)?.priority;
         return `
         <div class="bg-surface-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Include in Calc Document" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
+          <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Click to include · Double-click for High Priority" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
+            <button type="button" data-prio-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" title="Toggle High Priority" class="text-xs leading-none mt-2 sm:mt-0 shrink-0 ${isSpdPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isSpdPrio ? '★' : '☆'}</button>
             <div class="w-14 text-center shrink-0 bg-surface-800/80 border border-slate-700/80 rounded-lg py-1">
               <div class="text-base font-extrabold text-white leading-tight">${r.oppSpd}</div>
               <div class="text-[9px] text-cyan-300 font-semibold">Base ${r.baseSpe}</div>
@@ -5129,6 +5228,24 @@
         showToast('Added expected attack');
       });
       document.getElementById('calc-db-grid').addEventListener('click', e => {
+        const intBtn = e.target.closest('button[data-def-atk-int]');
+        if (intBtn) {
+          const pm = getDefAtkMod(intBtn.dataset.defAtkInt);
+          pm.intimidate = !pm.intimidate;
+          renderCalcDb();
+          return;
+        }
+        const cycBtn = e.target.closest('button[data-def-atk-cycle]');
+        if (cycBtn) {
+          const [id, kind] = cycBtn.dataset.defAtkCycle.split(':');
+          const pm = getDefAtkMod(id);
+          const list = kind === 'weather'
+            ? ['global', 'sun', 'rain', 'sand', 'snow', 'none']
+            : ['global', 'electric', 'grassy', 'psychic', 'misty', 'none'];
+          pm[kind] = list[(list.indexOf(pm[kind]) + 1) % list.length];
+          renderCalcDb();
+          return;
+        }
         const spBtn = e.target.closest('button[data-toggle-species]');
         if (spBtn) {
           const sid = spBtn.dataset.toggleSpecies;
@@ -5667,14 +5784,65 @@
       document.getElementById('btn-off-species-none').addEventListener('click', () => { metaDefenders.forEach(d => excludedOffDefIds.add(d.id)); renderOffenseCalc(); });
 
 
-      // Pin Calc Checkboxes (Delegated across Defensive, Offensive, and Speed Tiers)
+      // Pin Calc Checkboxes + Double-Click / ★ High Priority Toggle
+      function toggleCalcPriority(key, sec, concept, species, text) {
+        const cur = pinnedCalcDocs.get(key);
+        const nextPrio = cur ? !cur.priority : true;
+        pinnedCalcDocs.set(key, {
+          section: sec || cur?.section || 'def',
+          concept: concept || cur?.concept || 'General',
+          species: species || cur?.species || 'Other',
+          text: text || cur?.text || '',
+          priority: nextPrio
+        });
+        updateCalcDocBadge();
+        renderCalcDb();
+        renderOffenseCalc();
+        renderSpeedTiers();
+        showToast(nextPrio ? '★ Marked as High Priority in Calc Doc' : 'Removed High Priority');
+      }
+
       document.addEventListener('change', e => {
         const chk = e.target.closest('input[data-pin-calc]');
         if (!chk) return;
         const key = chk.dataset.pinCalc;
-        if (chk.checked) pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, concept: chk.dataset.pinConcept || 'General', species: chk.dataset.pinSpecies || 'Other', text: chk.dataset.pinLine });
-        else pinnedCalcDocs.delete(key);
+        if (chk.checked) {
+          const prev = pinnedCalcDocs.get(key);
+          pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, concept: chk.dataset.pinConcept || 'General', species: chk.dataset.pinSpecies || 'Other', text: chk.dataset.pinLine, priority: !!prev?.priority });
+        } else {
+          pinnedCalcDocs.delete(key);
+        }
         updateCalcDocBadge();
+      });
+
+      document.addEventListener('dblclick', e => {
+        const chk = e.target.closest('input[data-pin-calc]');
+        if (!chk) return;
+        e.preventDefault();
+        toggleCalcPriority(chk.dataset.pinCalc, chk.dataset.pinSec, chk.dataset.pinConcept, chk.dataset.pinSpecies, chk.dataset.pinLine);
+      });
+
+      document.addEventListener('click', e => {
+        const pBtn = e.target.closest('button[data-prio-calc]');
+        if (pBtn) {
+          toggleCalcPriority(pBtn.dataset.prioCalc, pBtn.dataset.pinSec, pBtn.dataset.pinConcept, pBtn.dataset.pinSpecies, pBtn.dataset.pinLine);
+          return;
+        }
+        const docBtn = e.target.closest('button[data-doc-toggle-prio]');
+        if (docBtn) {
+          const key = docBtn.dataset.docTogglePrio;
+          const cur = pinnedCalcDocs.get(key);
+          if (cur) {
+            cur.priority = !cur.priority;
+            pinnedCalcDocs.set(key, cur);
+            updateCalcDocBadge();
+            renderCalcDocVisual();
+            document.getElementById('calc-doc-preview').value = buildCalcDocText();
+            renderCalcDb();
+            renderOffenseCalc();
+            renderSpeedTiers();
+          }
+        }
       });
 
       // Calc Document Export Modal
@@ -5837,7 +6005,11 @@
           'rotommow': 'rotom-mow',
           'rotomfrost': 'rotom-frost',
           'rotomfan': 'rotom-fan',
-          'palafinhero': 'palafin'
+          'palafinhero': 'palafin',
+          'floetteeternalmega': 'floette-mega',
+          'basculegionm': 'basculegion',
+          'indeedeem': 'indeedee',
+          'meowsticm': 'meowstic'
         };
         Object.entries(aliases).forEach(([k, v]) => {
           if (POKEMON_MAP[v]) map.set(k, v);
@@ -5860,7 +6032,7 @@
       function resolveItemIdFromShowdown(rawItem) {
         if (!rawItem) return '';
         const norm = normalizeLookupKey(rawItem);
-        const found = ITEMS.find(it => normalizeLookupKey(it.name) === norm || normalizeLookupKey(it.id) === norm);
+        const found = ITEM_LIST.find(it => normalizeLookupKey(it.name) === norm || normalizeLookupKey(it.id) === norm);
         return found ? found.id : '';
       }
 
@@ -5877,9 +6049,9 @@
           const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
           if (!lines.length) return;
           const header = lines[0];
-          const atIdx = header.lastIndexOf(' @ ');
+          const atIdx = header.indexOf('@');
           let left = atIdx >= 0 ? header.slice(0, atIdx).trim() : header.trim();
-          const itemRaw = atIdx >= 0 ? header.slice(atIdx + 3).trim() : '';
+          const itemRaw = atIdx >= 0 ? header.slice(atIdx + 1).trim() : '';
 
           // Strip gender (M) / (F)
           left = left.replace(/\s+\((M|F)\)\s*$/i, '').trim();
@@ -5910,10 +6082,10 @@
               ability = line.replace(/^Ability:/i, '').trim();
             } else if (/^Tera Type:/i.test(line)) {
               teraType = line.replace(/^Tera Type:/i, '').trim();
-            } else if (/^(EVs|SPs):/i.test(line)) {
-              const parts = line.replace(/^(EVs|SPs):/i, '').split('/');
+            } else if (/^(EVs|SPs|Stats):/i.test(line)) {
+              const parts = line.replace(/^(EVs|SPs|Stats):/i, '').split('/');
               parts.forEach(part => {
-                const m = part.trim().match(/^(\d+)\s+(HP|Atk|Def|SpA|SpD|Spe)$/i);
+                const m = part.trim().match(/^(\d+)\+?\s+(HP|Atk|Def|SpA|SpD|Spe)$/i);
                 if (m) {
                   const val = Number(m[1]);
                   const statKey = m[2].toLowerCase();
@@ -6127,7 +6299,7 @@
                 bp = Math.round(bp * 1.2);
               }
               if (abLow === 'transistor' && moveType === 'Electric') abilityMult *= 1.3;
-              if (abLow === "dragon's maw" && moveType === 'Dragon') abilityMult *= 1.5;
+              if ((abLow === "dragon's maw" || abLow === 'dragons maw') && moveType === 'Dragon') abilityMult *= 1.5;
               if (abLow === 'steelworker' && moveType === 'Steel') abilityMult *= 1.5;
 
               let itemMult = 1.0;
