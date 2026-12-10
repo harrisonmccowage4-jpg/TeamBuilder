@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -60,12 +60,12 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <nav class="flex bg-surface-800 p-1 rounded-lg border border-slate-700/70" aria-label="Primary tabs">
+        <nav class="flex flex-wrap bg-surface-800 p-1 rounded-lg border border-slate-700/70" aria-label="Primary tabs">
           <button id="tab-log" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition bg-cyan-500 text-slate-950">Concept Log <span id="concept-count-badge" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-950/20 text-[11px]">0</span></button>
-          <button id="tab-calc" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Damage Calc DB <span id="calc-close-badge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/25 text-amber-300 text-[11px]">0</span></button>
-          <button id="tab-offense" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Offensive Calc</button>
-          <button id="tab-speed" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Speed Tiers</button>
           <button id="tab-team" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Team Builder <span id="team-count-badge" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-700 text-slate-200 text-[11px]">1</span></button>
+          <button id="tab-calc" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Defensive Calculations <span id="calc-close-badge" class="ml-1 px-1.5 py-0.2 rounded-full bg-amber-500/25 text-amber-300 text-[11px]">0</span></button>
+          <button id="tab-offense" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Offensive Calculations</button>
+          <button id="tab-speed" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Speed Tiers</button>
           <button id="tab-dex" type="button" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-semibold transition text-slate-300 hover:text-white">Reg M-D Dex &amp; Items</button>
         </nav>
 
@@ -225,6 +225,7 @@
               <div class="flex items-center gap-1">
                 <button id="btn-def-nobulk" type="button" class="px-1.5 py-0.5 rounded bg-surface-900 hover:bg-surface-700 border border-slate-700 text-[10px] text-slate-300">0/0/0</button>
                 <button id="btn-def-maxhp" type="button" class="px-1.5 py-0.5 rounded bg-surface-900 hover:bg-surface-700 border border-slate-700 text-[10px] text-slate-300">32 HP</button>
+                <button id="btn-def-confirm-spread" type="button" class="px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] transition" title="Save this SP spread to the selected Concept">Confirm Spread</button>
               </div>
             </div>
             <div class="space-y-2">
@@ -469,6 +470,23 @@
               <input id="slot-stats" type="text" class="w-full px-3 py-2 rounded-xl bg-surface-800 border border-slate-700 text-white" />
             </div>
           </div>
+          <div class="bg-surface-800/70 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-semibold text-cyan-300">Team Slot SP Sliders (0–32)</span>
+              <div class="flex items-center gap-2">
+                <span class="text-slate-400">Total: <strong id="slot-sp-total" class="text-white">0</strong>/66</span>
+                <button id="btn-slot-confirm-spread" type="button" class="px-2.5 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] transition">Confirm Spread</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px]">
+              <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>HP</span><strong id="slot-sp-hp-val">0</strong></div><input id="slot-sp-hp" type="range" min="0" max="32" value="0" class="w-full accent-emerald-400" /></label>
+              <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>Atk</span><strong id="slot-sp-atk-val">0</strong></div><input id="slot-sp-atk" type="range" min="0" max="32" value="0" class="w-full accent-rose-400" /></label>
+              <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>Def</span><strong id="slot-sp-def-val">0</strong></div><input id="slot-sp-def" type="range" min="0" max="32" value="0" class="w-full accent-cyan-400" /></label>
+              <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>SpA</span><strong id="slot-sp-spa-val">0</strong></div><input id="slot-sp-spa" type="range" min="0" max="32" value="0" class="w-full accent-violet-400" /></label>
+              <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>SpD</span><strong id="slot-sp-spd-val">0</strong></div><input id="slot-sp-spd" type="range" min="0" max="32" value="0" class="w-full accent-cyan-400" /></label>
+              <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>Spe</span><strong id="slot-sp-spe-val">0</strong></div><input id="slot-sp-spe" type="range" min="0" max="32" value="0" class="w-full accent-amber-400" /></label>
+            </div>
+          </div>
           <div>
             <label class="block text-slate-300 font-semibold mb-1">Moveset Override (4 Moves)</label>
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -576,6 +594,9 @@
               <label class="flex flex-col text-slate-400"><span>SpD SP</span><input id="off-sp-spd" type="number" min="0" max="32" value="0" class="w-full px-1 py-0.5 rounded bg-surface-900 border border-slate-700 text-white text-right" /></label>
               <label class="flex flex-col text-slate-400"><span>Spe SP</span><input id="off-sp-spe" type="number" min="0" max="32" value="0" class="w-full px-1 py-0.5 rounded bg-surface-900 border border-slate-700 text-white text-right" /></label>
             </div>
+            <div class="flex justify-end">
+              <button id="btn-off-confirm-spread" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] transition" title="Save this SP spread to the selected Concept">Confirm Spread</button>
+            </div>
             <div id="off-moves-summary" class="grid grid-cols-2 gap-1.5 pt-1"></div>
           </div>
 
@@ -668,7 +689,10 @@
             <div class="space-y-1.5 pt-1 border-t border-slate-700/60">
               <div class="flex items-center justify-between text-[10px]">
                 <span class="font-semibold uppercase tracking-wider text-slate-400">Other Stats SP</span>
-                <span class="text-slate-400">Total SP: <span id="spd-sp-total" class="font-bold text-cyan-300">0</span>/66</span>
+                <div class="flex items-center gap-2">
+                  <span class="text-slate-400">Total SP: <span id="spd-sp-total" class="font-bold text-cyan-300">0</span>/66</span>
+                  <button id="btn-spd-confirm-spread" type="button" class="px-2 py-0.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] transition" title="Save this SP spread to the selected Concept">Confirm Spread</button>
+                </div>
               </div>
               <div class="grid grid-cols-5 gap-1.5 text-[10px]">
                 <label class="flex flex-col text-slate-400"><span>HP</span><input id="spd-sp-hp" type="number" min="0" max="32" value="0" class="w-full px-1 py-0.5 rounded bg-surface-900 border border-slate-700 text-white text-right" /></label>
@@ -812,7 +836,24 @@
           <div class="space-y-2.5">
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Flexible EV / Stat Spread Ideas</label>
-              <textarea id="edit-stats" rows="2" placeholder="e.g. Max SpA + Speed for base 100s, OR bulky 252 HP / 92+ SpD to survive Mega Heatran..." class="w-full px-3.5 py-2 rounded-xl bg-surface-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+              <textarea id="edit-stats" rows="2" placeholder="e.g. 2 HP / 32+ SpA / 32 Spe..." class="w-full px-3.5 py-2 rounded-xl bg-surface-800 border border-slate-700 text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+              <div class="mt-2 bg-surface-800/70 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="font-semibold text-cyan-300">Quick SP Sliders (0–32)</span>
+                  <div class="flex items-center gap-2">
+                    <span class="text-slate-400">Total: <strong id="edit-sp-total" class="text-white">0</strong>/66</span>
+                    <button id="btn-edit-confirm-spread" type="button" class="px-2.5 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-[10px] transition">Confirm Spread</button>
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[10px]">
+                  <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>HP</span><strong id="edit-sp-hp-val">0</strong></div><input id="edit-sp-hp" type="range" min="0" max="32" value="0" class="w-full accent-emerald-400" /></label>
+                  <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>Atk</span><strong id="edit-sp-atk-val">0</strong></div><input id="edit-sp-atk" type="range" min="0" max="32" value="0" class="w-full accent-rose-400" /></label>
+                  <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>Def</span><strong id="edit-sp-def-val">0</strong></div><input id="edit-sp-def" type="range" min="0" max="32" value="0" class="w-full accent-cyan-400" /></label>
+                  <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>SpA</span><strong id="edit-sp-spa-val">0</strong></div><input id="edit-sp-spa" type="range" min="0" max="32" value="0" class="w-full accent-violet-400" /></label>
+                  <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>SpD</span><strong id="edit-sp-spd-val">0</strong></div><input id="edit-sp-spd" type="range" min="0" max="32" value="0" class="w-full accent-cyan-400" /></label>
+                  <label class="space-y-0.5"><div class="flex justify-between text-slate-300"><span>Spe</span><strong id="edit-sp-spe-val">0</strong></div><input id="edit-sp-spe" type="range" min="0" max="32" value="0" class="w-full accent-amber-400" /></label>
+                </div>
+              </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-300 mb-1.5">Speed Tier &amp; Stat Threshold Goals</label>
@@ -1743,11 +1784,34 @@
     const excludedDefSpecies = new Set();
     const excludedOffDefIds = new Set();
     const excludedSpdSpecies = new Set();
-    const pinnedCalcDocs = new Map(); // key -> { section: 'def'|'off'|'spd', text: string }
-
+    const PINNED_CALCS_KEY = 'vgc_reg_md_pinned_calcs_v1';
+    let includeSpeedGraphInDoc = false;
+    const pinnedCalcDocs = new Map(); // key -> { section: 'def'|'off'|'spd', concept: string, species: string, text: string }
+    function savePinnedCalcDocs() {
+      try {
+        localStorage.setItem(PINNED_CALCS_KEY, JSON.stringify({
+          items: Array.from(pinnedCalcDocs.entries()),
+          includeGraph: includeSpeedGraphInDoc
+        }));
+      } catch (e) {}
+    }
+    function loadPinnedCalcDocs() {
+      try {
+        const raw = localStorage.getItem(PINNED_CALCS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.items)) {
+          pinnedCalcDocs.clear();
+          parsed.items.forEach(([k, v]) => { if (k && v) pinnedCalcDocs.set(k, v); });
+        }
+        if (typeof includeSpeedGraphInDoc !== 'undefined') includeSpeedGraphInDoc = !!parsed.includeGraph;
+      } catch (e) {}
+    }
+    loadPinnedCalcDocs();
     function updateCalcDocBadge() {
       const el = document.getElementById('calc-doc-count');
       if (el) el.textContent = pinnedCalcDocs.size + (includeSpeedGraphInDoc ? 1 : 0);
+      savePinnedCalcDocs();
     }
 
     function formatKoSuffix(minPct, maxPct, crit = false) {
@@ -2390,6 +2454,7 @@
       document.getElementById('edit-ability').value = editorDraft.ability || '';
       document.getElementById('edit-nature').value = editorDraft.nature || '';
       document.getElementById('edit-stats').value = editorDraft.stats || '';
+      if (typeof syncModalSlidersFromText === 'function') syncModalSlidersFromText('edit', editorDraft.stats || '');
       document.getElementById('edit-speed-tier').value = editorDraft.speedTier || '';
       document.getElementById('edit-bad-vs-notes').value = editorDraft.badVsNotes || '';
       document.getElementById('edit-gameplan-notes').value = editorDraft.gameplanNotes || '';
@@ -3600,9 +3665,10 @@
               const defItemTxt = document.getElementById('def-item-effect').value === 'av' ? ' Assault Vest' : '';
               const modTxt = res.tags.filter(t => !t.endsWith('x')).join(', ');
               const lineStr = `${atk.label} ${atk.move} vs. ${defStatTxt}${defItemTxt} ${defName}${modTxt ? ' (' + modTxt + ')' : ''}: ${res.minDmg}-${res.maxDmg} (${res.minPct} - ${res.maxPct}%) -- ${formatKoSuffix(res.minPct, res.maxPct)}`;
+              const defConceptId = document.getElementById('calc-concept-select')?.value || defName;
               const defConceptTitle = document.getElementById('calc-concept-select')?.selectedOptions?.[0]?.textContent || defName;
               const atkSpeciesName = atkMon ? atkMon.name : atk.atkId;
-              const pinKey = 'def_' + atk.id + '_' + defName;
+              const pinKey = 'def_' + defConceptId + '_' + atk.id;
               if (pinnedCalcDocs.has(pinKey)) pinnedCalcDocs.set(pinKey, { section: 'def', concept: defConceptTitle, species: atkSpeciesName, text: lineStr });
               return `
         <div class="bg-surface-900 border ${tier.cardRing} rounded-xl p-3.5 flex flex-col gap-2.5 transition">
@@ -3987,6 +4053,7 @@
       document.getElementById('slot-ability').value = slotDraft.ability || base?.ability || '';
       document.getElementById('slot-nature').value = slotDraft.nature || base?.nature || '';
       document.getElementById('slot-stats').value = slotDraft.stats || base?.stats || '';
+      if (typeof syncModalSlidersFromText === 'function') syncModalSlidersFromText('slot', slotDraft.stats || base?.stats || '');
       const mv = (slotDraft.moves && slotDraft.moves.some(Boolean)) ? slotDraft.moves : (base?.moves || ['', '', '', '']);
       document.getElementById('slot-move-1').value = mv[0] || '';
       document.getElementById('slot-move-2').value = mv[1] || '';
@@ -4505,7 +4572,6 @@
       }).join('');
     }
 
-    let includeSpeedGraphInDoc = false;
     let lastSpeedGraphSnapshot = null;
 
     function renderSpeedRangeGraph(groupedRows, myMin, myMax, myCurrent, myMinNeutral, myMaxNeutral, myMaxBeneficial, multiEntries = []) {
@@ -4846,9 +4912,10 @@
 
         const mySpdName = document.getElementById('spd-concept-sprite')?.innerText?.trim() || 'Concept';
         const spdLine = `${myCurrent} Spe (${mySp}${myNat === 1.1 ? '+' : myNat === 0.9 ? '-' : ''} Spe SP) ${mySpdName} vs. ${r.oppSpd} Spe (Base ${r.baseSpe} ${r.tag}) [${r.mons.map(m => m.name).join(', ')}] -- ${diff > 0 ? 'Outspeeds by +' + diff : diff === 0 ? 'Speed Tie' : 'Slower by ' + Math.abs(diff)}${r.outspeed ? ' | Beat by +1: ' + r.outspeed.sp + (r.outspeed.plusNat ? '+' : '') + ' Spe SP' : ''}`;
+        const spdConceptId = document.getElementById('spd-concept-select')?.value || 'custom';
         const spdConceptTitle = document.getElementById('spd-concept-select')?.selectedOptions?.[0]?.textContent || mySpdName;
         const spdSpecies = r.mons.map(m => m.name).join(' / ');
-        const spdPinKey = `spd_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
+        const spdPinKey = `spd_${spdConceptId}_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
         if (pinnedCalcDocs.has(spdPinKey)) pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine });
         return `
         <div class="bg-surface-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
@@ -6125,6 +6192,104 @@
 
         document.getElementById('modal-import-paste').classList.add('hidden');
       });
+
+
+      // =========================================================================
+      // 12. SP SLIDERS (CONCEPT & TEAM) + CONFIRM SPREAD ACROSS TABS
+      // =========================================================================
+      function formatSpreadFromObj(sp, natureStr) {
+        const nat = String(natureStr || '').toLowerCase();
+        const plusAtk = /adamant|lonely|brave|naughty/.test(nat);
+        const plusDef = /bold|impish|lax|relaxed/.test(nat);
+        const plusSpa = /modest|mild|rash|quiet/.test(nat);
+        const plusSpd = /calm|gentle|sassy|careful/.test(nat);
+        const plusSpe = /timid|hasty|jolly|naive/.test(nat);
+        const parts = [];
+        if (sp.hp > 0) parts.push(`${sp.hp} HP`);
+        if (sp.atk > 0) parts.push(`${sp.atk}${plusAtk ? '+' : ''} Atk`);
+        if (sp.def > 0) parts.push(`${sp.def}${plusDef ? '+' : ''} Def`);
+        if (sp.spa > 0) parts.push(`${sp.spa}${plusSpa ? '+' : ''} SpA`);
+        if (sp.spd > 0) parts.push(`${sp.spd}${plusSpd ? '+' : ''} SpD`);
+        if (sp.spe > 0) parts.push(`${sp.spe}${plusSpe ? '+' : ''} Spe`);
+        return parts.length ? parts.join(' / ') : '0 HP';
+      }
+
+      window.syncModalSlidersFromText = function(prefix, text) {
+        const sp = typeof parseConceptSpread === 'function' ? parseConceptSpread(text) : { hp: 0, atk: 0, def: 0, spa: 0, spd: 0, spe: 0 };
+        ['hp','atk','def','spa','spd','spe'].forEach(k => {
+          const inp = document.getElementById(`${prefix}-sp-${k}`);
+          const lbl = document.getElementById(`${prefix}-sp-${k}-val`);
+          if (inp) inp.value = sp[k] || 0;
+          if (lbl) lbl.textContent = sp[k] || 0;
+        });
+        const tot = (sp.hp||0) + (sp.atk||0) + (sp.def||0) + (sp.spa||0) + (sp.spd||0) + (sp.spe||0);
+        const totEl = document.getElementById(`${prefix}-sp-total`);
+        if (totEl) {
+          totEl.textContent = tot;
+          totEl.className = tot > 66 ? 'text-rose-400' : 'text-white';
+        }
+      };
+
+      function wireModalSliders(prefix, textInputId, natureInputId) {
+        const stats = ['hp','atk','def','spa','spd','spe'];
+        const readSliders = () => {
+          const sp = {};
+          let tot = 0;
+          stats.forEach(k => {
+            const v = Number(document.getElementById(`${prefix}-sp-${k}`).value) || 0;
+            sp[k] = v;
+            tot += v;
+            const lbl = document.getElementById(`${prefix}-sp-${k}-val`);
+            if (lbl) lbl.textContent = v;
+          });
+          const totEl = document.getElementById(`${prefix}-sp-total`);
+          if (totEl) {
+            totEl.textContent = tot;
+            totEl.className = tot > 66 ? 'text-rose-400' : 'text-white';
+          }
+          return sp;
+        };
+        stats.forEach(k => {
+          document.getElementById(`${prefix}-sp-${k}`).addEventListener('input', readSliders);
+        });
+        document.getElementById(`btn-${prefix}-confirm-spread`).addEventListener('click', () => {
+          const sp = readSliders();
+          const nat = document.getElementById(natureInputId)?.value || '';
+          const formatted = formatSpreadFromObj(sp, nat);
+          document.getElementById(textInputId).value = formatted;
+          showToast(`Spread set: ${formatted}`);
+        });
+      }
+
+      wireModalSliders('edit', 'edit-stats', 'edit-nature');
+      wireModalSliders('slot', 'slot-stats', 'slot-nature');
+
+      function confirmSharedSpreadToConcept(tab) {
+        readSpreadFromTab(tab);
+        const selId = tab === 'def' ? 'calc-concept-select' : tab === 'off' ? 'off-concept-select' : 'spd-concept-select';
+        const cid = document.getElementById(selId)?.value || sharedCalcConceptId;
+        const c = concepts.find(x => x.id === cid);
+        if (!c) { showToast('Select a Concept first'); return; }
+
+        const parts = [];
+        if (sharedSpread.hp > 0) parts.push(`${sharedSpread.hp} HP`);
+        if (sharedSpread.atk > 0) parts.push(`${sharedSpread.atk}${sharedSpread.natAtk ? '+' : ''} Atk`);
+        if (sharedSpread.def > 0) parts.push(`${sharedSpread.def}${sharedSpread.natDef ? '+' : ''} Def`);
+        if (sharedSpread.spa > 0) parts.push(`${sharedSpread.spa}${sharedSpread.natSpa ? '+' : ''} SpA`);
+        if (sharedSpread.spd > 0) parts.push(`${sharedSpread.spd}${sharedSpread.natSpd ? '+' : ''} SpD`);
+        if (sharedSpread.spe > 0) parts.push(`${sharedSpread.spe}${sharedSpread.speNat === '1.1' ? '+' : sharedSpread.speNat === '0.9' ? '-' : ''} Spe`);
+        c.stats = parts.length ? parts.join(' / ') : '0 HP';
+        c.updatedAt = Date.now();
+        saveConcepts();
+        renderConcepts();
+        renderTeamBuilder();
+        showToast(`Confirmed spread for ${c.title}: ${c.stats}`);
+      }
+
+      updateCalcDocBadge();
+      document.getElementById('btn-def-confirm-spread').addEventListener('click', () => confirmSharedSpreadToConcept('def'));
+      document.getElementById('btn-off-confirm-spread').addEventListener('click', () => confirmSharedSpreadToConcept('off'));
+      document.getElementById('btn-spd-confirm-spread').addEventListener('click', () => confirmSharedSpreadToConcept('spd'));
 
     });
   </script>
