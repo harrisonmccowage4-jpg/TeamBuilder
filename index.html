@@ -428,6 +428,7 @@
           <button id="btn-delete-team" type="button" class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-300 text-xs font-semibold transition">Delete Team</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-pin-team-doc" type="button" class="px-3 py-2 rounded-xl border text-xs font-bold transition bg-surface-800 border-slate-700 text-slate-300 hover:text-white">+ Include Team in Calc Doc</button>
           <button id="btn-import-team" type="button" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">Import Team</button>
           <button id="btn-copy-showdown" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Showdown Paste</button>
           <button id="btn-export-team-md" type="button" class="px-3 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-xs font-medium text-slate-200 transition">Export Team .md</button>
@@ -771,8 +772,25 @@
         <div id="spd-multi-chips" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Speed Range Visual Graph -->
-      <div id="speed-range-graph" class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-2"></div>
+      <!-- Speed Range Visual Graph + Bottom Investment Slider & Nature Controls -->
+      <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div id="speed-range-graph" class="space-y-2"></div>
+        <div id="spd-graph-controls" class="pt-3 border-t border-slate-800/90 flex flex-col sm:flex-row sm:items-center gap-3">
+          <div class="flex-1 space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-300">Speed Investment: <strong id="spd-graph-sp-val" class="text-cyan-300">32</strong> <span class="text-slate-400">SP</span></span>
+              <span class="text-xs font-bold text-white">Effective Speed: <span id="spd-graph-eff-val" class="text-emerald-300">—</span></span>
+            </div>
+            <input id="spd-graph-sp-slider" type="range" min="0" max="32" step="1" value="32" class="w-full accent-cyan-400 cursor-pointer" />
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span class="text-[11px] font-semibold text-slate-400 mr-1">Nature:</span>
+            <button id="btn-spd-graph-nat-pos" type="button" data-spd-graph-nat="1.1" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-surface-800 border-slate-700 text-slate-300">+Spe (1.1x)</button>
+            <button id="btn-spd-graph-nat-neu" type="button" data-spd-graph-nat="1.0" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-cyan-500/20 border-cyan-400 text-cyan-200">Neutral (1.0x)</button>
+            <button id="btn-spd-graph-nat-neg" type="button" data-spd-graph-nat="0.9" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-surface-800 border-slate-700 text-slate-300">-Spe (0.9x)</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Speed Tiers List -->
       <div id="speed-tiers-list" class="space-y-2"></div>
@@ -1049,7 +1067,8 @@
         <div class="flex flex-wrap gap-2">
           <button id="btn-copy-calc-doc" type="button" class="px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-bold transition">Copy Text</button>
           <button id="btn-download-calc-doc" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">Download .txt</button>
-          <button id="btn-download-calc-png" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download Image (.png)</button>
+          <button id="btn-download-calc-png" type="button" class="px-3.5 py-2 rounded-xl bg-surface-800 hover:bg-surface-700 border border-emerald-500/40 text-emerald-300 text-xs font-semibold transition">Download Image (.png)</button>
+          <button id="btn-download-calc-pdf" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">Download Multi-Page PDF</button>
         </div>
       </div>
     </div>
@@ -1800,12 +1819,14 @@
     const excludedSpdSpecies = new Set();
     const PINNED_CALCS_KEY = 'vgc_reg_md_pinned_calcs_v1';
     let includeSpeedGraphInDoc = false;
+    let includeTeamInDoc = false;
     const pinnedCalcDocs = new Map(); // key -> { section: 'def'|'off'|'spd', concept: string, species: string, text: string }
     function savePinnedCalcDocs() {
       try {
         localStorage.setItem(PINNED_CALCS_KEY, JSON.stringify({
           items: Array.from(pinnedCalcDocs.entries()),
-          includeGraph: includeSpeedGraphInDoc
+          includeGraph: includeSpeedGraphInDoc,
+          includeTeam: includeTeamInDoc
         }));
       } catch (e) {}
     }
@@ -1819,13 +1840,90 @@
           parsed.items.forEach(([k, v]) => { if (k && v) pinnedCalcDocs.set(k, v); });
         }
         if (typeof includeSpeedGraphInDoc !== 'undefined') includeSpeedGraphInDoc = !!parsed.includeGraph;
+        if (typeof includeTeamInDoc !== 'undefined') includeTeamInDoc = !!parsed.includeTeam;
       } catch (e) {}
     }
     loadPinnedCalcDocs();
     function updateCalcDocBadge() {
       const el = document.getElementById('calc-doc-count');
-      if (el) el.textContent = pinnedCalcDocs.size + (includeSpeedGraphInDoc ? 1 : 0);
+      if (el) el.textContent = pinnedCalcDocs.size + (includeSpeedGraphInDoc ? 1 : 0) + (includeTeamInDoc ? 1 : 0);
+      const tBtn = document.getElementById('btn-pin-team-doc');
+      if (tBtn) {
+        tBtn.textContent = includeTeamInDoc ? '✓ Team in Calc Doc' : '+ Include Team in Calc Doc';
+        tBtn.className = includeTeamInDoc
+          ? 'px-3 py-2 rounded-xl border text-xs font-bold transition bg-amber-500/25 border-amber-400 text-amber-200'
+          : 'px-3 py-2 rounded-xl border text-xs font-bold transition bg-surface-800 border-slate-700 text-slate-300 hover:text-white';
+      }
       savePinnedCalcDocs();
+    }
+
+    function getActiveTeamForDoc() {
+      if (!Array.isArray(teams) || !teams.length) return null;
+      return teams.find(t => t.id === activeTeamId) || teams[0];
+    }
+
+    function getTeamSetsForDoc() {
+      const t = getActiveTeamForDoc();
+      if (!t || !Array.isArray(t.slots)) return { teamName: 'Team', sets: [] };
+      const sets = t.slots.map(s => {
+        if (!s || !s.conceptId) return null;
+        const base = concepts.find(c => c.id === s.conceptId);
+        if (!base) return null;
+        const pokemonId = base.pokemonId;
+        const mon = POKEMON_MAP[pokemonId];
+        const itemId = s.itemId !== null && s.itemId !== undefined ? s.itemId : base.itemId;
+        const item = ITEM_MAP[itemId];
+        return {
+          conceptId: base.id,
+          conceptTitle: base.title,
+          mon,
+          speciesName: mon ? mon.name : 'Pokemon',
+          itemName: item ? item.name : '',
+          ability: s.ability || base.ability || '',
+          nature: s.nature || base.nature || '',
+          stats: s.stats || base.stats || '',
+          moves: (Array.isArray(s.moves) && s.moves.some(Boolean) ? s.moves : (base.moves || [])).filter(Boolean)
+        };
+      }).filter(Boolean);
+      return { teamName: t.name || 'Reg M-D Team', sets };
+    }
+
+    function formatPokepasteLines(setObj) {
+      const lines = [`${setObj.speciesName}${setObj.itemName ? ' @ ' + setObj.itemName : ''}`];
+      if (setObj.ability) lines.push(`Ability: ${setObj.ability}`);
+      if (setObj.stats) lines.push(`EVs: ${setObj.stats}`);
+      if (setObj.nature) lines.push(`${setObj.nature.split('/')[0].trim()} Nature`);
+      (setObj.moves || []).forEach(m => lines.push(`- ${m}`));
+      return lines;
+    }
+
+    function findSetForConceptTitle(conceptTitle) {
+      const teamData = getTeamSetsForDoc();
+      const titleLow = String(conceptTitle || '').toLowerCase();
+      const fromTeam = teamData.sets.find(s =>
+        s.conceptTitle.toLowerCase() === titleLow ||
+        `${s.conceptTitle} (${s.speciesName})`.toLowerCase() === titleLow ||
+        titleLow.startsWith(s.conceptTitle.toLowerCase())
+      );
+      if (fromTeam) return fromTeam;
+      const c = concepts.find(x => {
+        const mn = POKEMON_MAP[x.pokemonId]?.name || '';
+        return x.title.toLowerCase() === titleLow || `${x.title} (${mn})`.toLowerCase() === titleLow;
+      });
+      if (!c) return null;
+      const mon = POKEMON_MAP[c.pokemonId];
+      const item = ITEM_MAP[c.itemId];
+      return {
+        conceptId: c.id,
+        conceptTitle: c.title,
+        mon,
+        speciesName: mon ? mon.name : 'Pokemon',
+        itemName: item ? item.name : '',
+        ability: c.ability || '',
+        nature: c.nature || '',
+        stats: c.stats || '',
+        moves: (c.moves || []).filter(Boolean)
+      };
     }
 
     function formatKoSuffix(minPct, maxPct, ohkoChance = 0) {
@@ -1858,8 +1956,8 @@
     }
 
     function buildCalcDocText() {
-      if (pinnedCalcDocs.size === 0) {
-        return 'No calcs checked yet. Tick the checkbox on any calc (double-click or click ★ for High Priority).';
+      if (pinnedCalcDocs.size === 0 && !includeTeamInDoc && !includeSpeedGraphInDoc) {
+        return 'No calcs checked yet. Tick the checkbox on any calc (double-click or click ★ for High Priority), or include Team / Speed Graph.';
       }
       const { highPriority, byConcept } = getGroupedCalcDoc();
       const out = ['=== Pokémon VGC Regulation M-D — Calc Sheet ===', ''];
@@ -1871,8 +1969,23 @@
         });
         out.push('');
       }
+      if (includeTeamInDoc) {
+        const { teamName, sets } = getTeamSetsForDoc();
+        out.push(`=== TEAM POKEPASTE: ${teamName} ===`);
+        sets.forEach(s => {
+          out.push(formatPokepasteLines(s).join('\n'));
+          out.push('');
+        });
+      }
       byConcept.forEach((spMap, conceptTitle) => {
         out.push(`# ${conceptTitle}`);
+        if (includeTeamInDoc) {
+          const setObj = findSetForConceptTitle(conceptTitle);
+          if (setObj) {
+            formatPokepasteLines(setObj).forEach(ln => out.push(`  ${ln}`));
+            out.push('');
+          }
+        }
         spMap.forEach((entries, species) => {
           out.push(`  ## ${species}`);
           entries.forEach(e => {
@@ -1888,8 +2001,8 @@
     function renderCalcDocVisual() {
       const wrap = document.getElementById('calc-doc-visual');
       if (!wrap) return;
-      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) {
-        wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No calcs checked yet. Tick the checkbox on any calc (double-click checkbox or click ★ for High Priority).</div>`;
+      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc && !includeTeamInDoc) {
+        wrap.innerHTML = `<div class="py-12 text-center text-sm text-slate-400">No calcs checked yet. Tick the checkbox on any calc (double-click checkbox or click ★ for High Priority), or include Team / Speed Graph.</div>`;
         return;
       }
       const { highPriority, byConcept } = getGroupedCalcDoc();
@@ -1912,7 +2025,59 @@
             <div class="space-y-1">${hpRows}</div>
           </div>`);
       }
+      let teamHtml = '';
+      if (includeTeamInDoc) {
+        const { teamName, sets } = getTeamSetsForDoc();
+        if (sets.length) {
+          const cardsHtml = sets.map(s => `
+            <div class="bg-surface-900/90 border border-slate-800 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center gap-2 border-b border-slate-800 pb-1.5">
+                ${s.mon ? getPokemonSpriteHTML(s.mon, 'w-7 h-7') : ''}
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-white truncate">${escapeHtml(s.speciesName)}${s.itemName ? ` <span class="text-cyan-300 font-semibold">@ ${escapeHtml(s.itemName)}</span>` : ''}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${escapeHtml([s.ability, s.nature].filter(Boolean).join(' · '))}</div>
+                </div>
+              </div>
+              ${s.stats ? `<div class="text-[10px] font-mono text-emerald-300">${escapeHtml(s.stats)}</div>` : ''}
+              <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px] text-slate-200 font-mono">
+                ${s.moves.map(m => `<div class="truncate">- ${escapeHtml(m)}</div>`).join('')}
+              </div>
+            </div>`).join('');
+          teamHtml = `
+            <div class="bg-surface-900/60 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between border-b border-emerald-500/25 pb-2">
+                <h4 class="text-sm font-extrabold text-emerald-300">Team PokéPaste: ${escapeHtml(teamName)}</h4>
+                <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">${sets.length} Pokémon</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${cardsHtml}</div>
+            </div>`;
+        }
+      }
+      let graphHtml = '';
+      if (includeSpeedGraphInDoc) {
+        const g = document.getElementById('speed-range-graph');
+        if (g && g.innerHTML) {
+          graphHtml = `<div class="bg-surface-900/50 border border-cyan-500/40 rounded-2xl p-3">${g.innerHTML.replace(/id="btn-pin-spd-graph"[^>]*>.*?<\/button>/, '')}</div>`;
+        }
+      }
+      const conceptBlocks = [];
       byConcept.forEach((spMap, conceptTitle) => {
+        let setBlockHtml = '';
+        if (includeTeamInDoc) {
+          const setObj = findSetForConceptTitle(conceptTitle);
+          if (setObj) {
+            setBlockHtml = `
+              <div class="bg-surface-950/90 border border-emerald-500/30 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div class="flex items-center gap-2 min-w-0">
+                  ${setObj.mon ? getPokemonSpriteHTML(setObj.mon, 'w-7 h-7') : ''}
+                  <div class="min-w-0">
+                    <div class="font-bold text-white truncate">${escapeHtml(setObj.speciesName)}${setObj.itemName ? ` <span class="text-cyan-300">@ ${escapeHtml(setObj.itemName)}</span>` : ''} <span class="text-slate-400 font-normal">${escapeHtml([setObj.ability, setObj.nature].filter(Boolean).join(' · '))}</span></div>
+                    <div class="font-mono text-[10px] text-emerald-300 truncate">${escapeHtml(setObj.stats || '')}${setObj.moves.length ? ' | ' + escapeHtml(setObj.moves.join(' / ')) : ''}</div>
+                  </div>
+                </div>
+              </div>`;
+          }
+        }
         const spBlocks = [];
         spMap.forEach((entries, species) => {
           const rowsHtml = entries.map(e => {
@@ -1929,23 +2094,17 @@
               ${rowsHtml}
             </div>`);
         });
-        blocks.push(`
+        conceptBlocks.push(`
           <div class="bg-surface-900/50 border border-slate-700/80 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between border-b border-slate-700/80 pb-2">
               <h4 class="text-sm font-extrabold text-white">${escapeHtml(conceptTitle)}</h4>
               <span class="text-[10px] font-semibold text-cyan-300 uppercase tracking-wider">Reg M-D</span>
             </div>
+            ${setBlockHtml}
             <div class="space-y-2.5">${spBlocks.join('')}</div>
           </div>`);
       });
-      let graphHtml = '';
-      if (includeSpeedGraphInDoc) {
-        const g = document.getElementById('speed-range-graph');
-        if (g && g.innerHTML) {
-          graphHtml = `<div class="bg-surface-900/50 border border-cyan-500/40 rounded-2xl p-3">${g.innerHTML.replace(/id="btn-pin-spd-graph"[^>]*>.*?<\/button>/, '')}</div>`;
-        }
-      }
-      wrap.innerHTML = blocks.join('') + graphHtml;
+      wrap.innerHTML = blocks.join('') + teamHtml + graphHtml + conceptBlocks.join('');
     }
 
     function loadCorsSprite(mon) {
@@ -1960,129 +2119,10 @@
       });
     }
 
-    async function downloadCalcDocPNG() {
-      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc) { showToast('Check at least one calc or include the Speed Graph first'); return; }
-      showToast('Rendering PNG with sprites...');
-      const { highPriority, byConcept } = getGroupedCalcDoc();
-      const width = 1080;
-      const pad = 36;
-      const maxTextW = width - pad * 2 - 70;
+    function drawSpeedRangeGraphOnCanvas(ctx, pad, gy, width, spriteMap) {
+      const snap = lastSpeedGraphSnapshot;
+      if (!snap) return;
 
-      const scratch = document.createElement('canvas');
-      const sctx = scratch.getContext('2d');
-      const wrapLines = (text, font) => {
-        sctx.font = font;
-        const words = text.split(' ');
-        const lines = [];
-        let cur = '';
-        for (const w of words) {
-          const test = cur ? cur + ' ' + w : w;
-          if (sctx.measureText(test).width > maxTextW && cur) { lines.push(cur); cur = w; }
-          else cur = test;
-        }
-        if (cur) lines.push(cur);
-        return lines;
-      };
-
-      const drawList = [];
-      let y = 92;
-      if (highPriority.length) {
-        drawList.push({ kind: 'prio_header', y, text: '★ HIGH PRIORITY CALCS' });
-        y += 36;
-        highPriority.forEach(e => {
-          const lines = wrapLines(`[${e.concept || 'General'}] ${e.text}`, '13px Inter, system-ui, sans-serif');
-          drawList.push({ kind: 'entry', y, section: e.section, lines, priority: true });
-          y += lines.length * 19 + 8;
-        });
-        y += 14;
-      }
-      byConcept.forEach((spMap, conceptTitle) => {
-        drawList.push({ kind: 'concept', y, text: conceptTitle });
-        y += 38;
-        spMap.forEach((entries, species) => {
-          drawList.push({ kind: 'species', y, text: species });
-          y += 26;
-          entries.forEach(e => {
-            const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
-            drawList.push({ kind: 'entry', y, section: e.section, lines });
-            y += lines.length * 19 + 8;
-          });
-          y += 8;
-        });
-        y += 14;
-      });
-
-      const hasGraph = includeSpeedGraphInDoc && lastSpeedGraphSnapshot;
-      const graphHeight = hasGraph ? 380 : 0;
-      const height = Math.max(260, y + graphHeight + 28);
-
-      // Preload all sprites needed for the Speed Range Map
-      const spriteMap = new Map();
-      if (hasGraph) {
-        const snap = lastSpeedGraphSnapshot;
-        const monsToLoad = [];
-        snap.nodes.forEach(n => n.mons.slice(0, 2).forEach(m => monsToLoad.push(m)));
-        (snap.dottedNodes || []).forEach(dn => { if (dn.mon) monsToLoad.push(dn.mon); });
-        const uniqueMons = [...new Map(monsToLoad.filter(Boolean).map(m => [m.dexId, m])).values()];
-        const imgs = await Promise.all(uniqueMons.map(m => loadCorsSprite(m)));
-        uniqueMons.forEach((m, i) => { if (imgs[i]) spriteMap.set(m.dexId, imgs[i]); });
-      }
-
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-
-      // Background
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, 0, width, height);
-
-      // Header Banner
-      ctx.fillStyle = '#0f1624';
-      ctx.fillRect(0, 0, width, 68);
-      ctx.fillStyle = '#22d3ee';
-      ctx.fillRect(0, 66, width, 2);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 22px Inter, system-ui, sans-serif';
-      ctx.fillText('Pokémon VGC Regulation M-D — Calc Sheet', pad, 42);
-
-      // Draw text calcs
-      drawList.forEach(item => {
-        if (item.kind === 'prio_header') {
-          ctx.fillStyle = '#451a03';
-          ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
-          ctx.strokeStyle = '#f59e0b';
-          ctx.lineWidth = 1;
-          ctx.strokeRect(pad, item.y - 22, width - pad * 2, 30);
-          ctx.fillStyle = '#fcd34d';
-          ctx.font = 'bold 16px Inter, system-ui, sans-serif';
-          ctx.fillText(item.text, pad + 12, item.y - 2);
-        } else if (item.kind === 'concept') {
-          ctx.fillStyle = '#172033';
-          ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
-          ctx.fillStyle = '#38bdf8';
-          ctx.font = 'bold 16px Inter, system-ui, sans-serif';
-          ctx.fillText(item.text, pad + 12, item.y - 2);
-        } else if (item.kind === 'species') {
-          ctx.fillStyle = '#fcd34d';
-          ctx.font = 'bold 14px Inter, system-ui, sans-serif';
-          ctx.fillText(item.text, pad + 8, item.y);
-        } else if (item.kind === 'entry') {
-          const badgeColor = item.section === 'off' ? '#fb7185' : item.section === 'def' ? '#34d399' : '#22d3ee';
-          const badgeLabel = item.section === 'off' ? 'OFF' : item.section === 'def' ? 'DEF' : 'SPD';
-          ctx.fillStyle = badgeColor;
-          ctx.font = 'bold 11px Inter, system-ui, sans-serif';
-          ctx.fillText(badgeLabel, pad + 12, item.y);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = '13px Inter, system-ui, sans-serif';
-          item.lines.forEach((ln, i) => ctx.fillText(ln, pad + 52, item.y + i * 19));
-        }
-      });
-
-      // Draw exact 7-row Speed Range Map + Team Dotted Lines + Sprites
-      if (hasGraph) {
-        const snap = lastSpeedGraphSnapshot;
-        const gy = y + 6;
         const gw = width - pad * 2;
         const gh = 356;
 
@@ -2200,19 +2240,361 @@
           ctx.font = 'bold 9px Inter, system-ui, sans-serif';
           ctx.fillText(`${dn.speed}${dn.isMega ? 'M' : ''}`, x + 1, topY + 14);
         });
+
+    }
+
+    async function renderPaginatedCalcDocCanvases() {
+      const { highPriority, byConcept } = getGroupedCalcDoc();
+      const width = 1080;
+      const pageH = 1528; // A4 portrait ratio (1 : 1.4148)
+      const pad = 36;
+      const maxTextW = width - pad * 2 - 70;
+      const maxY = pageH - 48;
+
+      const scratch = document.createElement('canvas');
+      const sctx = scratch.getContext('2d');
+      const wrapLines = (text, font) => {
+        sctx.font = font;
+        const words = text.split(' ');
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (sctx.measureText(test).width > maxTextW && cur) { lines.push(cur); cur = w; }
+          else cur = test;
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      };
+
+      // Build logical blocks with heights and keepTogether hints
+      const blocks = [];
+      if (highPriority.length) {
+        blocks.push({ kind: 'prio_header', h: 36, text: '★ HIGH PRIORITY CALCS', keepWithNext: true });
+        highPriority.forEach(e => {
+          const lines = wrapLines(`[${e.concept || 'General'}] ${e.text}`, '13px Inter, system-ui, sans-serif');
+          blocks.push({ kind: 'entry', h: lines.length * 19 + 8, section: e.section, lines, priority: true });
+        });
+        blocks.push({ kind: 'spacer', h: 14 });
       }
 
-      const url = canvas.toDataURL('image/png');
+      const teamSetsData = includeTeamInDoc ? getTeamSetsForDoc() : { teamName: '', sets: [] };
+      const hasTeam = includeTeamInDoc && teamSetsData.sets.length > 0;
+      if (hasTeam) {
+        blocks.push({ kind: 'team_header', h: 34, text: `TEAM POKEPASTE: ${teamSetsData.teamName}`, keepWithNext: true });
+        const cardH = 104;
+        for (let r = 0; r < teamSetsData.sets.length; r += 2) {
+          const pair = teamSetsData.sets.slice(r, r + 2);
+          blocks.push({ kind: 'team_row', h: cardH + 10, sets: pair, cardH });
+        }
+        blocks.push({ kind: 'spacer', h: 10 });
+      }
+
+      const hasGraph = includeSpeedGraphInDoc && lastSpeedGraphSnapshot;
+      if (hasGraph) {
+        blocks.push({ kind: 'graph', h: 374 });
+      }
+
+      byConcept.forEach((spMap, conceptTitle) => {
+        blocks.push({ kind: 'concept', h: 36, text: conceptTitle, keepWithNext: true });
+        if (includeTeamInDoc) {
+          const setObj = findSetForConceptTitle(conceptTitle);
+          if (setObj) {
+            const setLine1 = `${setObj.speciesName}${setObj.itemName ? ' @ ' + setObj.itemName : ''} (${[setObj.ability, setObj.nature].filter(Boolean).join(' · ')})`;
+            const setLine2 = `${setObj.stats || ''}${setObj.moves.length ? '  |  ' + setObj.moves.join(' / ') : ''}`;
+            blocks.push({ kind: 'concept_set', h: 42, line1: setLine1, line2: setLine2, keepWithNext: true });
+          }
+        }
+        spMap.forEach((entries, species) => {
+          blocks.push({ kind: 'species', h: 26, text: species, keepWithNext: true });
+          entries.forEach(e => {
+            const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
+            blocks.push({ kind: 'entry', h: lines.length * 19 + 8, section: e.section, lines });
+          });
+          blocks.push({ kind: 'spacer', h: 8 });
+        });
+        blocks.push({ kind: 'spacer', h: 14 });
+      });
+
+      // Preload all sprites needed for Team Cards & Speed Range Map
+      const spriteMap = new Map();
+      {
+        const monsToLoad = [];
+        if (hasTeam) teamSetsData.sets.forEach(s => { if (s.mon) monsToLoad.push(s.mon); });
+        if (hasGraph) {
+          const snap = lastSpeedGraphSnapshot;
+          snap.nodes.forEach(n => n.mons.slice(0, 2).forEach(m => monsToLoad.push(m)));
+          (snap.dottedNodes || []).forEach(dn => { if (dn.mon) monsToLoad.push(dn.mon); });
+        }
+        const uniqueMons = [...new Map(monsToLoad.filter(Boolean).map(m => [m.dexId, m])).values()];
+        const imgs = await Promise.all(uniqueMons.map(m => loadCorsSprite(m)));
+        uniqueMons.forEach((m, i) => { if (imgs[i]) spriteMap.set(m.dexId, imgs[i]); });
+      }
+
+      // Paginate blocks into pages
+      const pages = [];
+      let curItems = [];
+      let y = 94; // Page 1 starts below full banner
+
+      const startNewPage = () => {
+        if (curItems.length) pages.push(curItems);
+        curItems = [];
+        y = 76; // Page 2+ starts below compact continuation header
+      };
+
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.kind === 'spacer') {
+          if (curItems.length > 0 && y + b.h <= maxY) y += b.h;
+          continue;
+        }
+        // Lookahead height so headers don't orphan at bottom of a page
+        let neededH = b.h;
+        if (b.keepWithNext && i + 1 < blocks.length) {
+          let look = i + 1;
+          while (look < blocks.length && blocks[look].keepWithNext && look - i < 3) {
+            neededH += blocks[look].h;
+            look++;
+          }
+          if (look < blocks.length && blocks[look].kind !== 'spacer') neededH += Math.min(blocks[look].h, 48);
+        }
+        if (curItems.length > 0 && y + neededH > maxY) {
+          startNewPage();
+        }
+        curItems.push({ ...b, y });
+        y += b.h;
+      }
+      if (curItems.length) pages.push(curItems);
+      if (pages.length === 0) pages.push([]);
+
+      // Render each page onto an A4-proportioned canvas
+      const totalPages = pages.length;
+      return pages.map((items, pageIdx) => {
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = pageH;
+        const ctx = canvas.getContext('2d');
+
+        // Background
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(0, 0, width, pageH);
+
+        if (pageIdx === 0) {
+          ctx.fillStyle = '#0f1624';
+          ctx.fillRect(0, 0, width, 68);
+          ctx.fillStyle = '#22d3ee';
+          ctx.fillRect(0, 66, width, 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 22px Inter, system-ui, sans-serif';
+          ctx.fillText('Pokémon VGC Regulation M-D — Calc Sheet', pad, 42);
+        } else {
+          ctx.fillStyle = '#0f1624';
+          ctx.fillRect(0, 0, width, 46);
+          ctx.fillStyle = '#1e293b';
+          ctx.fillRect(0, 45, width, 1);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 13px Inter, system-ui, sans-serif';
+          ctx.fillText('Pokémon VGC Regulation M-D — Calc Sheet (Continued)', pad, 29);
+        }
+
+        items.forEach(item => {
+          if (item.kind === 'prio_header') {
+            ctx.fillStyle = '#451a03';
+            ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad, item.y - 22, width - pad * 2, 30);
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+            ctx.fillText(item.text, pad + 12, item.y - 2);
+          } else if (item.kind === 'team_header') {
+            ctx.fillStyle = '#064e3b';
+            ctx.fillRect(pad, item.y - 22, width - pad * 2, 28);
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = 'bold 15px Inter, system-ui, sans-serif';
+            ctx.fillText(item.text, pad + 12, item.y - 3);
+          } else if (item.kind === 'team_row') {
+            const colW = (width - pad * 2 - 12) / 2;
+            item.sets.forEach((s, idx) => {
+              const cx = pad + idx * (colW + 12);
+              const cy = item.y;
+              ctx.fillStyle = '#0f1624';
+              ctx.fillRect(cx, cy, colW, item.cardH);
+              ctx.strokeStyle = '#1e293b';
+              ctx.lineWidth = 1;
+              ctx.strokeRect(cx, cy, colW, item.cardH);
+              const spr = s.mon ? spriteMap.get(s.mon.dexId) : null;
+              if (spr) ctx.drawImage(spr, cx + 8, cy + 6, 30, 30);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = 'bold 12px Inter, system-ui, sans-serif';
+              ctx.fillText(`${s.speciesName}${s.itemName ? ' @ ' + s.itemName : ''}`, cx + (spr ? 44 : 10), cy + 19);
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '10px Inter, system-ui, sans-serif';
+              ctx.fillText([s.ability, s.nature].filter(Boolean).join(' · '), cx + (spr ? 44 : 10), cy + 33);
+              ctx.fillStyle = '#6ee7b7';
+              ctx.font = '10px monospace';
+              if (s.stats) ctx.fillText(s.stats.slice(0, 62), cx + 10, cy + 52);
+              ctx.fillStyle = '#e2e8f0';
+              ctx.font = '11px monospace';
+              (s.moves || []).slice(0, 4).forEach((mv, mi) => {
+                const mx = cx + 10 + (mi % 2) * (colW / 2 - 8);
+                const my = cy + 70 + Math.floor(mi / 2) * 16;
+                ctx.fillText(`- ${mv}`.slice(0, 26), mx, my);
+              });
+            });
+          } else if (item.kind === 'graph') {
+            drawSpeedRangeGraphOnCanvas(ctx, pad, item.y + 4, width, spriteMap);
+          } else if (item.kind === 'concept_set') {
+            ctx.fillStyle = '#0c1a24';
+            ctx.fillRect(pad + 6, item.y - 14, width - pad * 2 - 12, 36);
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad + 6, item.y - 14, width - pad * 2 - 12, 36);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+            ctx.fillText(item.line1.slice(0, 105), pad + 14, item.y);
+            ctx.fillStyle = '#6ee7b7';
+            ctx.font = '10px monospace';
+            ctx.fillText(item.line2.slice(0, 115), pad + 14, item.y + 15);
+          } else if (item.kind === 'concept') {
+            ctx.fillStyle = '#172033';
+            ctx.fillRect(pad, item.y - 22, width - pad * 2, 30);
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 16px Inter, system-ui, sans-serif';
+            ctx.fillText(item.text, pad + 12, item.y - 2);
+          } else if (item.kind === 'species') {
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 14px Inter, system-ui, sans-serif';
+            ctx.fillText(item.text, pad + 8, item.y);
+          } else if (item.kind === 'entry') {
+            const badgeColor = item.section === 'off' ? '#fb7185' : item.section === 'def' ? '#34d399' : '#22d3ee';
+            const badgeLabel = item.section === 'off' ? 'OFF' : item.section === 'def' ? 'DEF' : 'SPD';
+            ctx.fillStyle = badgeColor;
+            ctx.font = 'bold 11px Inter, system-ui, sans-serif';
+            ctx.fillText(badgeLabel, pad + 12, item.y);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '13px Inter, system-ui, sans-serif';
+            item.lines.forEach((ln, i) => ctx.fillText(ln, pad + 52, item.y + i * 19));
+          }
+        });
+
+        // Footer
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(pad, pageH - 34, width - pad * 2, 1);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter, system-ui, sans-serif';
+        ctx.fillText('VGC Reg M-D Concept Lab', pad, pageH - 14);
+        const pageLabel = `Page ${pageIdx + 1} of ${totalPages}`;
+        const lw = ctx.measureText(pageLabel).width;
+        ctx.fillText(pageLabel, width - pad - lw, pageH - 14);
+
+        return canvas;
+      });
+    }
+
+    function buildMultiPagePdfBlob(canvases) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      let byteOffset = 0;
+      const pushStr = s => {
+        const b = enc.encode(s);
+        chunks.push(b);
+        byteOffset += b.byteLength;
+      };
+      const pushBytes = b => {
+        chunks.push(b);
+        byteOffset += b.byteLength;
+      };
+
+      const offsets = [0]; // 1-indexed object offsets
+      pushStr('%PDF-1.4\n'); pushBytes(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+
+      const pageObjNums = [];
+      // Reserve object 1 (Catalog) and object 2 (Pages); page objects start at 3
+      let nextObj = 3;
+      const pageRecords = canvases.map(cv => {
+        const dataUrl = cv.toDataURL('image/jpeg', 0.92);
+        const b64 = dataUrl.split(',')[1];
+        const bin = atob(b64);
+        const jpegBytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) jpegBytes[i] = bin.charCodeAt(i);
+        const pObj = nextObj++;
+        const cObj = nextObj++;
+        const iObj = nextObj++;
+        pageObjNums.push(pObj);
+        return { pObj, cObj, iObj, w: cv.width, h: cv.height, jpegBytes };
+      });
+
+      // Object 1: Catalog
+      offsets[1] = byteOffset;
+      pushStr('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+      // Object 2: Pages
+      offsets[2] = byteOffset;
+      pushStr(`2 0 obj\n<< /Type /Pages /Count ${pageObjNums.length} /Kids [${pageObjNums.map(n => n + ' 0 R').join(' ')}] >>\nendobj\n`);
+
+      // Page, Content, and Image XObject for each page
+      pageRecords.forEach(rec => {
+        offsets[rec.pObj] = byteOffset;
+        pushStr(`${rec.pObj} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im1 ${rec.iObj} 0 R >> >> /Contents ${rec.cObj} 0 R >>\nendobj\n`);
+
+        const streamCmd = 'q 595.28 0 0 841.89 0 0 cm /Im1 Do Q\n';
+        offsets[rec.cObj] = byteOffset;
+        pushStr(`${rec.cObj} 0 obj\n<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream\nendobj\n`);
+
+        offsets[rec.iObj] = byteOffset;
+        pushStr(`${rec.iObj} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${rec.w} /Height ${rec.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${rec.jpegBytes.byteLength} >>\nstream\n`);
+        pushBytes(rec.jpegBytes);
+        pushStr('\nendstream\nendobj\n');
+      });
+
+      const xrefOffset = byteOffset;
+      pushStr(`xref\n0 ${nextObj}\n0000000000 65535 f \n`);
+      for (let i = 1; i < nextObj; i++) {
+        pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+      }
+      pushStr(`trailer\n<< /Size ${nextObj} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+      return new Blob(chunks, { type: 'application/pdf' });
+    }
+
+    async function downloadCalcDocPDF() {
+      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc && !includeTeamInDoc) {
+        showToast('Check at least one calc or include Team / Speed Graph first');
+        return;
+      }
+      showToast('Building multi-page PDF...');
+      const canvases = await renderPaginatedCalcDocCanvases();
+      const pdfBlob = buildMultiPagePdfBlob(canvases);
+      const url = URL.createObjectURL(pdfBlob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'vgc_reg_md_calc_sheet.png';
+      a.download = 'vgc_reg_md_calc_sheet.pdf';
       document.body.appendChild(a);
       a.click();
       a.remove();
-      showToast('Downloaded Calc Sheet PNG!');
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Downloaded ${canvases.length}-page PDF!`);
     }
 
-
+    async function downloadCalcDocPNG() {
+      if (pinnedCalcDocs.size === 0 && !includeSpeedGraphInDoc && !includeTeamInDoc) {
+        showToast('Check at least one calc or include Team / Speed Graph first');
+        return;
+      }
+      showToast('Rendering paginated PNGs...');
+      const canvases = await renderPaginatedCalcDocCanvases();
+      for (let i = 0; i < canvases.length; i++) {
+        const url = canvases[i].toDataURL('image/png');
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = canvases.length === 1 ? 'vgc_reg_md_calc_sheet.png' : `vgc_reg_md_calc_sheet_p${i + 1}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        if (i < canvases.length - 1) await new Promise(r => setTimeout(r, 250));
+      }
+      showToast(canvases.length === 1 ? 'Downloaded Calc Sheet PNG!' : `Downloaded ${canvases.length} PNG pages!`);
+    }
     function loadConcepts() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -4902,6 +5284,25 @@
 
       document.getElementById('spd-sp-val').textContent = mySp;
       document.getElementById('spd-eff-val').textContent = myCurrent;
+      const gSlider = document.getElementById('spd-graph-sp-slider');
+      if (gSlider && Number(gSlider.value) !== mySp) gSlider.value = mySp;
+      const gSpVal = document.getElementById('spd-graph-sp-val');
+      if (gSpVal) gSpVal.textContent = mySp;
+      const gEffVal = document.getElementById('spd-graph-eff-val');
+      if (gEffVal) gEffVal.textContent = myCurrent;
+      document.querySelectorAll('button[data-spd-graph-nat]').forEach(btn => {
+        const v = Number(btn.dataset.spdGraphNat);
+        const active = Math.abs(myNat - v) < 0.01;
+        if (active) {
+          btn.className = v > 1.01
+            ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-fuchsia-500/25 border-fuchsia-400 text-fuchsia-200'
+            : v < 0.99
+              ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-amber-500/25 border-amber-400 text-amber-200'
+              : 'px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-cyan-500/25 border-cyan-400 text-cyan-200';
+        } else {
+          btn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold border transition bg-surface-800 border-slate-700 text-slate-300 hover:text-white';
+        }
+      });
       const spdTot = (Number(document.getElementById('spd-sp-hp').value)||0) + (Number(document.getElementById('spd-sp-atk').value)||0) + (Number(document.getElementById('spd-sp-def').value)||0) + (Number(document.getElementById('spd-sp-spa').value)||0) + (Number(document.getElementById('spd-sp-spd').value)||0) + mySp;
       const spdTotEl = document.getElementById('spd-sp-total');
       spdTotEl.textContent = spdTot;
@@ -5995,10 +6396,28 @@
         document.getElementById('btn-cd-view-visual').className = 'px-2.5 py-1 rounded-md font-semibold text-slate-300 hover:text-white';
       });
       document.getElementById('btn-download-calc-png').addEventListener('click', downloadCalcDocPNG);
+      document.getElementById('btn-download-calc-pdf').addEventListener('click', downloadCalcDocPDF);
       document.getElementById('btn-close-calc-doc').addEventListener('click', () => document.getElementById('modal-calc-doc').classList.add('hidden'));
+      document.getElementById('btn-pin-team-doc').addEventListener('click', () => {
+        includeTeamInDoc = !includeTeamInDoc;
+        if (includeTeamInDoc) {
+          const t = getActiveTeamForDoc();
+          const ids = t ? t.slots.filter(Boolean).map(s => s.conceptId).slice(0, 6) : [];
+          if (ids.length) {
+            spdMultiIds = ids;
+            includeSpeedGraphInDoc = true;
+            if (!sharedCalcConceptId) selectSharedCalcConcept(ids[0]);
+            renderSpeedTiers();
+          }
+        }
+        updateCalcDocBadge();
+        showToast(includeTeamInDoc ? 'Team PokéPaste & Speed Graph included in Calc Doc' : 'Removed Team from Calc Doc');
+      });
+
       document.getElementById('btn-clear-calc-doc').addEventListener('click', () => {
         pinnedCalcDocs.clear();
         includeSpeedGraphInDoc = false;
+        includeTeamInDoc = false;
         updateCalcDocBadge();
         document.getElementById('calc-doc-preview').value = buildCalcDocText();
         renderCalcDb();
@@ -6023,6 +6442,16 @@
         .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('off')));
       ['spd-sp-hp','spd-sp-atk','spd-sp-def','spd-sp-spa','spd-sp-spd','spd-sp','spd-nature']
         .forEach(id => document.getElementById(id).addEventListener('input', () => readSpreadFromTab('spd')));
+      document.getElementById('spd-graph-sp-slider').addEventListener('input', e => {
+        document.getElementById('spd-sp').value = e.target.value;
+        readSpreadFromTab('spd');
+      });
+      document.querySelectorAll('button[data-spd-graph-nat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('spd-nature').value = btn.dataset.spdGraphNat;
+          readSpreadFromTab('spd');
+        });
+      });
 
 
       // Speed Tiers Multi-Compare (up to 6)
@@ -6596,3 +7025,4 @@
   </script>
 </body>
 </html>
+```
