@@ -1955,6 +1955,26 @@
       return { highPriority, byConcept };
     }
 
+    function getSpeedSubheadingForConcept(conceptTitle, items) {
+      const fromItem = items.find(e => e.mySpeedText)?.mySpeedText;
+      if (fromItem) return `Speed — ${fromItem}`;
+      const c = concepts.find(x => {
+        const mon = MON_MAP.get(x.speciesId);
+        const lbl = `${x.title || mon?.name || 'Concept'}${mon ? ' (' + mon.name + ')' : ''}`;
+        return lbl === conceptTitle || x.title === conceptTitle;
+      });
+      if (c) {
+        const mon = MON_MAP.get(c.speciesId);
+        if (mon) {
+          const sp = Number(c.spSpe ?? 0);
+          const nat = Number(c.speNat ?? (c.nature && /Timid|Jolly|Hasty|Naive/i.test(c.nature) ? 1.1 : c.nature && /Brave|Relaxed|Quiet|Sassy/i.test(c.nature) ? 0.9 : 1.0));
+          const spdVal = calcSpeed50(mon.stats.spe, sp, nat, false, { tw: false, scarf: false, minus1: false });
+          return `Speed — ${spdVal} Spe (${sp}${nat === 1.1 ? '+' : nat === 0.9 ? '-' : ''} Spe SP)`;
+        }
+      }
+      return 'Speed';
+    }
+
     const CALC_SEC_META = [
       { key: 'def', label: 'Defensive', htmlHead: 'text-emerald-400', htmlText: 'text-emerald-300', canvasHead: '#34d399', canvasText: '#6ee7b7' },
       { key: 'off', label: 'Offensive', htmlHead: 'text-rose-400', htmlText: 'text-rose-300', canvasHead: '#fb7185', canvasText: '#fda4af' },
@@ -2003,7 +2023,8 @@
             .filter(e => e.section === sec.key)
             .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
           if (!items.length) return;
-          out.push(`  ${sec.label}:`);
+          const secTitle = sec.key === 'spd' ? getSpeedSubheadingForConcept(conceptTitle, items) : sec.label;
+          out.push(`  ${secTitle}:`);
           items.forEach(e => out.push(`    - ${e.text}`));
         });
         out.push('');
@@ -2101,7 +2122,7 @@
           const rowsHtml = items.map(e =>
             `<div class="flex items-start justify-between gap-2 text-xs py-1"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}">${escapeHtml(e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="${e.priority ? 'text-amber-300' : 'text-slate-500 hover:text-amber-300'} text-xs shrink-0" title="${e.priority ? 'High Priority (click to unpin)' : 'Promote to High Priority'}">${e.priority ? '★' : '☆'}</button></div>`
           ).join('');
-          return `<div class="pl-2 border-l-2 border-slate-700/80 space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.label}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
+          return `<div class="pl-2 border-l-2 border-slate-700/80 space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.key === 'spd' ? escapeHtml(getSpeedSubheadingForConcept(conceptTitle, items)) : sec.label}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
         }).filter(Boolean);
         conceptBlocks.push(`
           <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -2324,7 +2345,8 @@
             .filter(e => e.section === sec.key)
             .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
           if (!items.length) return;
-          blocks.push({ kind: 'sec_subhead', h: 24, label: sec.label, color: sec.canvasHead, keepWithNext: true });
+          const secLabel = sec.key === 'spd' ? getSpeedSubheadingForConcept(conceptTitle, items) : sec.label;
+          blocks.push({ kind: 'sec_subhead', h: 24, label: secLabel, color: sec.canvasHead, keepWithNext: true });
           items.forEach(e => {
             const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
             blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines });
@@ -5456,18 +5478,23 @@
         `).join('');
 
         const mySpdName = document.getElementById('spd-concept-sprite')?.innerText?.trim() || 'Concept';
-        const spdLine = `${myCurrent} Spe (${mySp}${myNat === 1.1 ? '+' : myNat === 0.9 ? '-' : ''} Spe SP) ${mySpdName} vs. ${r.oppSpd} Spe (Base ${r.baseSpe} ${r.tag}) [${r.mons.map(m => m.name).join(', ')}] -- ${diff > 0 ? 'Outspeeds by +' + diff : diff === 0 ? 'Speed Tie' : 'Slower by ' + Math.abs(diff)}${r.outspeed ? ' | Beat by +1: ' + r.outspeed.sp + (r.outspeed.plusNat ? '+' : '') + ' Spe SP' : ''}`;
+        const myModTags = [];
+        if (myMod.tw) myModTags.push('Tailwind');
+        if (myMod.scarf) myModTags.push('+1/Scarf');
+        if (myMod.minus1) myModTags.push('-1');
+        const mySpeedText = `${myCurrent} Spe (${mySp}${myNat === 1.1 ? '+' : myNat === 0.9 ? '-' : ''} Spe SP${myModTags.length ? ' · ' + myModTags.join(', ') : ''})`;
+        const spdLine = `${r.mons.map(m => m.name).join(', ')} (${r.tag}) — ${r.oppSpd} Spe`;
         const spdConceptId = document.getElementById('spd-concept-select')?.value || 'custom';
         const spdConceptTitle = document.getElementById('spd-concept-select')?.selectedOptions?.[0]?.textContent || mySpdName;
         const spdSpecies = r.mons.map(m => m.name).join(' / ');
         const spdPinKey = `spd_${spdConceptId}_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
-        if (pinnedCalcDocs.has(spdPinKey)) { const prev = pinnedCalcDocs.get(spdPinKey); pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine, priority: !!prev.priority }); }
+        if (pinnedCalcDocs.has(spdPinKey)) { const prev = pinnedCalcDocs.get(spdPinKey); pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine, mySpeedText, priority: !!prev.priority }); }
         const isSpdPrio = !!pinnedCalcDocs.get(spdPinKey)?.priority;
         return `
         <div class="bg-surface-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
-            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Click to include · Double-click for High Priority" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
-            <button type="button" data-prio-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" title="Toggle High Priority" class="text-xs leading-none mt-2 sm:mt-0 shrink-0 ${isSpdPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isSpdPrio ? '★' : '☆'}</button>
+            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" data-pin-myspd="${escapeHtml(mySpeedText)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Click to include · Double-click for High Priority" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
+            <button type="button" data-prio-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" data-pin-myspd="${escapeHtml(mySpeedText)}" title="Toggle High Priority" class="text-xs leading-none mt-2 sm:mt-0 shrink-0 ${isSpdPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isSpdPrio ? '★' : '☆'}</button>
             <div class="w-14 text-center shrink-0 bg-surface-800/80 border border-slate-700/80 rounded-lg py-1">
               <div class="text-base font-extrabold text-white leading-tight">${r.oppSpd}</div>
               <div class="text-[9px] text-cyan-300 font-semibold">Base ${r.baseSpe}</div>
@@ -6336,7 +6363,7 @@
 
 
       // Pin Calc Checkboxes + Double-Click / ★ High Priority Toggle
-      function toggleCalcPriority(key, sec, concept, species, text) {
+      function toggleCalcPriority(key, sec, concept, species, text, mySpeedText) {
         const cur = pinnedCalcDocs.get(key);
         const nextPrio = cur ? !cur.priority : true;
         pinnedCalcDocs.set(key, {
@@ -6344,6 +6371,7 @@
           concept: concept || cur?.concept || 'General',
           species: species || cur?.species || 'Other',
           text: text || cur?.text || '',
+          mySpeedText: mySpeedText || cur?.mySpeedText || '',
           priority: nextPrio
         });
         updateCalcDocBadge();
@@ -6359,7 +6387,7 @@
         const key = chk.dataset.pinCalc;
         if (chk.checked) {
           const prev = pinnedCalcDocs.get(key);
-          pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, concept: chk.dataset.pinConcept || 'General', species: chk.dataset.pinSpecies || 'Other', text: chk.dataset.pinLine, priority: !!prev?.priority });
+          pinnedCalcDocs.set(key, { section: chk.dataset.pinSec, concept: chk.dataset.pinConcept || 'General', species: chk.dataset.pinSpecies || 'Other', text: chk.dataset.pinLine, mySpeedText: chk.dataset.pinMyspd || prev?.mySpeedText || '', priority: !!prev?.priority });
         } else {
           pinnedCalcDocs.delete(key);
         }
@@ -6370,13 +6398,13 @@
         const chk = e.target.closest('input[data-pin-calc]');
         if (!chk) return;
         e.preventDefault();
-        toggleCalcPriority(chk.dataset.pinCalc, chk.dataset.pinSec, chk.dataset.pinConcept, chk.dataset.pinSpecies, chk.dataset.pinLine);
+        toggleCalcPriority(chk.dataset.pinCalc, chk.dataset.pinSec, chk.dataset.pinConcept, chk.dataset.pinSpecies, chk.dataset.pinLine, chk.dataset.pinMyspd);
       });
 
       document.addEventListener('click', e => {
         const pBtn = e.target.closest('button[data-prio-calc]');
         if (pBtn) {
-          toggleCalcPriority(pBtn.dataset.prioCalc, pBtn.dataset.pinSec, pBtn.dataset.pinConcept, pBtn.dataset.pinSpecies, pBtn.dataset.pinLine);
+          toggleCalcPriority(pBtn.dataset.prioCalc, pBtn.dataset.pinSec, pBtn.dataset.pinConcept, pBtn.dataset.pinSpecies, pBtn.dataset.pinLine, pBtn.dataset.pinMyspd);
           return;
         }
         const docBtn = e.target.closest('button[data-doc-toggle-prio]');
