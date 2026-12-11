@@ -1994,14 +1994,17 @@
             out.push('');
           }
         }
+        const flatEntries = [];
         spMap.forEach((entries, species) => {
-          out.push(`  ## ${species}`);
-          CALC_SEC_META.forEach(sec => {
-            const items = entries.filter(e => e.section === sec.key);
-            if (!items.length) return;
-            out.push(`    ${sec.label}:`);
-            items.forEach(e => out.push(`      - ${e.text}`));
-          });
+          entries.forEach(e => flatEntries.push({ ...e, _species: species }));
+        });
+        CALC_SEC_META.forEach(sec => {
+          const items = flatEntries
+            .filter(e => e.section === sec.key)
+            .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
+          if (!items.length) return;
+          out.push(`  ${sec.label}:`);
+          items.forEach(e => out.push(`    - ${e.text}`));
         });
         out.push('');
       });
@@ -2086,18 +2089,20 @@
               </div>`;
           }
         }
-        const spBlocks = [];
+        const flatEntries = [];
         spMap.forEach((entries, species) => {
-          const secHtml = CALC_SEC_META.map(sec => {
-            const items = entries.filter(e => e.section === sec.key);
-            if (!items.length) return '';
-            const rowsHtml = items.map(e =>
-              `<div class="flex items-start justify-between gap-2 text-xs py-1"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}">${escapeHtml(e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="${e.priority ? 'text-amber-300' : 'text-slate-500 hover:text-amber-300'} text-xs shrink-0" title="${e.priority ? 'High Priority (click to unpin)' : 'Promote to High Priority'}">${e.priority ? '★' : '☆'}</button></div>`
-            ).join('');
-            return `<div class="space-y-0.5 pt-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.label}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
-          }).filter(Boolean).join('');
-          spBlocks.push(`<div class="pl-2 border-l-2 border-slate-700/80 space-y-1.5"><div class="text-xs font-bold text-amber-300">${escapeHtml(species)}</div>${secHtml}</div>`);
+          entries.forEach(e => flatEntries.push({ ...e, _species: species }));
         });
+        const spBlocks = CALC_SEC_META.map(sec => {
+          const items = flatEntries
+            .filter(e => e.section === sec.key)
+            .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
+          if (!items.length) return '';
+          const rowsHtml = items.map(e =>
+            `<div class="flex items-start justify-between gap-2 text-xs py-1"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}">${escapeHtml(e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="${e.priority ? 'text-amber-300' : 'text-slate-500 hover:text-amber-300'} text-xs shrink-0" title="${e.priority ? 'High Priority (click to unpin)' : 'Promote to High Priority'}">${e.priority ? '★' : '☆'}</button></div>`
+          ).join('');
+          return `<div class="pl-2 border-l-2 border-slate-700/80 space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.label}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
+        }).filter(Boolean);
         conceptBlocks.push(`
           <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div class="text-sm font-extrabold text-cyan-300 border-b border-slate-800 pb-2">${escapeHtml(conceptTitle)}</div>
@@ -2310,18 +2315,21 @@
             blocks.push({ kind: 'concept_set', h: 42, line1: setLine1, line2: setLine2, keepWithNext: true });
           }
         }
+        const flatEntries = [];
         spMap.forEach((entries, species) => {
-          blocks.push({ kind: 'species', h: 26, text: species, keepWithNext: true });
-          CALC_SEC_META.forEach(sec => {
-            const items = entries.filter(e => e.section === sec.key);
-            if (!items.length) return;
-            blocks.push({ kind: 'sec_subhead', h: 22, label: sec.label, color: sec.canvasHead, keepWithNext: true });
-            items.forEach(e => {
-              const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
-              blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines });
-            });
+          entries.forEach(e => flatEntries.push({ ...e, _species: species }));
+        });
+        CALC_SEC_META.forEach(sec => {
+          const items = flatEntries
+            .filter(e => e.section === sec.key)
+            .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
+          if (!items.length) return;
+          blocks.push({ kind: 'sec_subhead', h: 24, label: sec.label, color: sec.canvasHead, keepWithNext: true });
+          items.forEach(e => {
+            const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
+            blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines });
           });
-          blocks.push({ kind: 'spacer', h: 8 });
+          blocks.push({ kind: 'spacer', h: 6 });
         });
         blocks.push({ kind: 'spacer', h: 14 });
       });
