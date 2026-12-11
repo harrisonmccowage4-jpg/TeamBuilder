@@ -1955,9 +1955,24 @@
       return { highPriority, byConcept };
     }
 
-    function getSpeedSubheadingForConcept(conceptTitle, items) {
-      const fromItem = items.find(e => e.mySpeedText)?.mySpeedText;
-      if (fromItem) return `Speed — ${fromItem}`;
+    function formatSpeedDocEntryText(e) {
+      let t = String(e.text || '').trim();
+      // Strip any legacy "-- Outspeeds..." or "| Beat by +1:..." suffix
+      t = t.split(' -- ')[0].split(' | Beat by')[0].trim();
+      // Convert legacy "... vs. 277 Spe (Base 200 32 SP +Spe) [Regieleki]" format
+      const vsMatch = t.match(/vs\.\s*(\d+)\s*Spe\s*\(Base\s*\d+\s*([^)]+)\)\s*\[([^\]]+)\]/i);
+      if (vsMatch) {
+        return `${vsMatch[1]} — ${vsMatch[3]} (${vsMatch[2].trim()})`;
+      }
+      // Convert previous "Name (traits) — 277 Spe" format
+      const revMatch = t.match(/^(.+?)\s*\(([^)]+)\)\s*—\s*(\d+)\s*Spe$/i);
+      if (revMatch) {
+        return `${revMatch[3]} — ${revMatch[1].trim()} (${revMatch[2].trim()})`;
+      }
+      return t;
+    }
+
+    function getFallbackSpeedSubheading(conceptTitle) {
       const c = concepts.find(x => {
         const mon = POKEMON_MAP[x.pokemonId];
         const lbl = `${x.title || mon?.name || 'Concept'}${mon ? ' (' + mon.name + ')' : ''}`;
@@ -1972,10 +1987,40 @@
           const nat = (/Timid|Jolly|Hasty|Naive/i.test(natStr) || /\d+\+\s*Spe/i.test(st)) ? 1.1
             : (/Brave|Relaxed|Quiet|Sassy/i.test(natStr) || /\d+-\s*Spe/i.test(st)) ? 0.9 : 1.0;
           const spdVal = calcSpeed50(mon.stats.spe, sp, nat, false, { tw: false, scarf: false, minus1: false });
-          return `Speed — ${spdVal} Spe (${sp}${nat === 1.1 ? '+' : nat === 0.9 ? '-' : ''} Spe SP)`;
+          return `Speed — ${spdVal}`;
         }
       }
       return 'Speed';
+    }
+
+    function getSpeedGroupsForConcept(conceptTitle, items) {
+      const groups = new Map();
+      const fallback = getFallbackSpeedSubheading(conceptTitle);
+      items.forEach(e => {
+        let heading = e.mySpeedText || fallback;
+        // Normalize older "178 Spe (32+ Spe SP)" mySpeedText to "Speed — 178" / "Choice Scarf Speed — 267"
+        if (heading && !heading.includes('Speed —')) {
+          const numMatch = heading.match(/^(\d+)\s*Spe/i);
+          if (numMatch) {
+            const mods = [];
+            if (/Tailwind/i.test(heading)) mods.push('Tailwind');
+            if (/Scarf|\+1/i.test(heading)) mods.push('Choice Scarf');
+            if (/-1/i.test(heading)) mods.push('-1');
+            heading = mods.length ? `${mods.join(' + ')} Speed — ${numMatch[1]}` : `Speed — ${numMatch[1]}`;
+          } else {
+            heading = `Speed — ${heading}`;
+          }
+        }
+        if (!groups.has(heading)) groups.set(heading, []);
+        groups.get(heading).push({ ...e, text: formatSpeedDocEntryText(e) });
+      });
+      // Sort base "Speed — ..." first, then modifier Speed groups
+      return [...groups.entries()].sort((a, b) => {
+        const aBase = a[0].startsWith('Speed —') || a[0] === 'Speed' ? 0 : 1;
+        const bBase = b[0].startsWith('Speed —') || b[0] === 'Speed' ? 0 : 1;
+        if (aBase !== bBase) return aBase - bBase;
+        return a[0].localeCompare(b[0]);
+      });
     }
 
     const CALC_SEC_META = [
@@ -1996,7 +2041,7 @@
           const items = highPriority.filter(e => e.section === sec.key);
           if (!items.length) return;
           out.push(`  [${sec.label}]`);
-          items.forEach(e => out.push(`    ★ [${e.concept || 'General'}] ${e.text}`));
+          items.forEach(e => out.push(`    ★ [${e.concept || 'General'}] ${sec.key === 'spd' ? formatSpeedDocEntryText(e) : e.text}`));
         });
         out.push('');
       }
@@ -2026,9 +2071,15 @@
             .filter(e => e.section === sec.key)
             .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
           if (!items.length) return;
-          const secTitle = sec.key === 'spd' ? getSpeedSubheadingForConcept(conceptTitle, items) : sec.label;
-          out.push(`  ${secTitle}:`);
-          items.forEach(e => out.push(`    - ${e.text}`));
+          if (sec.key === 'spd') {
+            getSpeedGroupsForConcept(conceptTitle, items).forEach(([heading, gItems]) => {
+              out.push(`  ${heading}:`);
+              gItems.forEach(e => out.push(`    - ${e.text}`));
+            });
+          } else {
+            out.push(`  ${sec.label}:`);
+            items.forEach(e => out.push(`    - ${e.text}`));
+          }
         });
         out.push('');
       });
@@ -2049,7 +2100,7 @@
           const items = highPriority.filter(e => e.section === sec.key);
           if (!items.length) return '';
           const rows = items.map(e =>
-            `<div class="flex items-start justify-between gap-2 text-xs py-1 border-b border-amber-500/15 last:border-0"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}"><strong class="text-amber-300">[${escapeHtml(e.concept || 'General')}]</strong> ${escapeHtml(e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="text-amber-300 hover:text-slate-400 text-xs shrink-0" title="Remove from High Priority">★</button></div>`
+            `<div class="flex items-start justify-between gap-2 text-xs py-1 border-b border-amber-500/15 last:border-0"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}"><strong class="text-amber-300">[${escapeHtml(e.concept || 'General')}]</strong> ${escapeHtml(sec.key === 'spd' ? formatSpeedDocEntryText(e) : e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="text-amber-300 hover:text-slate-400 text-xs shrink-0" title="Remove from High Priority">★</button></div>`
           ).join('');
           return `<div class="space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.label}</div><div class="pl-2 divide-y divide-amber-500/10">${rows}</div></div>`;
         }).filter(Boolean).join('');
@@ -2122,10 +2173,18 @@
             .filter(e => e.section === sec.key)
             .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
           if (!items.length) return '';
+          if (sec.key === 'spd') {
+            return getSpeedGroupsForConcept(conceptTitle, items).map(([heading, gItems]) => {
+              const rowsHtml = gItems.map(e =>
+                `<div class="flex items-start justify-between gap-2 text-xs py-1"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}">${escapeHtml(e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="${e.priority ? 'text-amber-300' : 'text-slate-500 hover:text-amber-300'} text-xs shrink-0" title="${e.priority ? 'High Priority (click to unpin)' : 'Promote to High Priority'}">${e.priority ? '★' : '☆'}</button></div>`
+              ).join('');
+              return `<div class="pl-2 border-l-2 border-slate-700/80 space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${escapeHtml(heading)}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
+            }).join('');
+          }
           const rowsHtml = items.map(e =>
             `<div class="flex items-start justify-between gap-2 text-xs py-1"><div class="min-w-0 font-mono text-[11px] leading-relaxed ${sec.htmlText}">${escapeHtml(e.text)}</div><button type="button" data-doc-toggle-prio="${escapeHtml(e.key)}" class="${e.priority ? 'text-amber-300' : 'text-slate-500 hover:text-amber-300'} text-xs shrink-0" title="${e.priority ? 'High Priority (click to unpin)' : 'Promote to High Priority'}">${e.priority ? '★' : '☆'}</button></div>`
           ).join('');
-          return `<div class="pl-2 border-l-2 border-slate-700/80 space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.key === 'spd' ? escapeHtml(getSpeedSubheadingForConcept(conceptTitle, items)) : sec.label}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
+          return `<div class="pl-2 border-l-2 border-slate-700/80 space-y-1"><div class="text-[11px] font-bold uppercase tracking-wider ${sec.htmlHead}">${sec.label}</div><div class="pl-2 divide-y divide-slate-800/60">${rowsHtml}</div></div>`;
         }).filter(Boolean);
         conceptBlocks.push(`
           <div class="bg-surface-900 border border-slate-800 rounded-2xl p-4 space-y-3">
@@ -2305,7 +2364,8 @@
           if (!items.length) return;
           blocks.push({ kind: 'sec_subhead', h: 22, label: sec.label, color: sec.canvasHead, keepWithNext: true });
           items.forEach(e => {
-            const lines = wrapLines(`[${e.concept || 'General'}] ${e.text}`, '13px Inter, system-ui, sans-serif');
+            const txt = sec.key === 'spd' ? formatSpeedDocEntryText(e) : e.text;
+            const lines = wrapLines(`[${e.concept || 'General'}] ${txt}`, '13px Inter, system-ui, sans-serif');
             blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines, priority: true });
           });
         });
@@ -2348,13 +2408,23 @@
             .filter(e => e.section === sec.key)
             .sort((a, b) => (a._species || '').localeCompare(b._species || ''));
           if (!items.length) return;
-          const secLabel = sec.key === 'spd' ? getSpeedSubheadingForConcept(conceptTitle, items) : sec.label;
-          blocks.push({ kind: 'sec_subhead', h: 24, label: secLabel, color: sec.canvasHead, keepWithNext: true });
-          items.forEach(e => {
-            const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
-            blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines });
-          });
-          blocks.push({ kind: 'spacer', h: 6 });
+          if (sec.key === 'spd') {
+            getSpeedGroupsForConcept(conceptTitle, items).forEach(([heading, gItems]) => {
+              blocks.push({ kind: 'sec_subhead', h: 24, label: heading, color: sec.canvasHead, keepWithNext: true });
+              gItems.forEach(e => {
+                const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
+                blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines });
+              });
+              blocks.push({ kind: 'spacer', h: 6 });
+            });
+          } else {
+            blocks.push({ kind: 'sec_subhead', h: 24, label: sec.label, color: sec.canvasHead, keepWithNext: true });
+            items.forEach(e => {
+              const lines = wrapLines(e.text, '13px Inter, system-ui, sans-serif');
+              blocks.push({ kind: 'entry', h: lines.length * 19 + 7, section: e.section, textColor: sec.canvasText, lines });
+            });
+            blocks.push({ kind: 'spacer', h: 6 });
+          }
         });
         blocks.push({ kind: 'spacer', h: 14 });
       });
@@ -5483,21 +5553,22 @@
         const mySpdName = document.getElementById('spd-concept-sprite')?.innerText?.trim() || 'Concept';
         const myModTags = [];
         if (myMod.tw) myModTags.push('Tailwind');
-        if (myMod.scarf) myModTags.push('+1/Scarf');
+        if (myMod.scarf) myModTags.push('Choice Scarf');
         if (myMod.minus1) myModTags.push('-1');
-        const mySpeedText = `${myCurrent} Spe (${mySp}${myNat === 1.1 ? '+' : myNat === 0.9 ? '-' : ''} Spe SP${myModTags.length ? ' · ' + myModTags.join(', ') : ''})`;
-        const spdLine = `${r.mons.map(m => m.name).join(', ')} (${r.tag}) — ${r.oppSpd} Spe`;
+        const myModKey = [myMod.tw ? 'tw' : '', myMod.scarf ? 'scarf' : '', myMod.minus1 ? 'm1' : ''].filter(Boolean).join('_') || 'norm';
+        const mySpeedHeading = myModTags.length ? `${myModTags.join(' + ')} Speed — ${myCurrent}` : `Speed — ${myCurrent}`;
+        const spdLine = `${r.oppSpd} — ${r.mons.map(m => m.name).join(', ')} (${r.tag})`;
         const spdConceptId = document.getElementById('spd-concept-select')?.value || 'custom';
         const spdConceptTitle = document.getElementById('spd-concept-select')?.selectedOptions?.[0]?.textContent || mySpdName;
         const spdSpecies = r.mons.map(m => m.name).join(' / ');
-        const spdPinKey = `spd_${spdConceptId}_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
-        if (pinnedCalcDocs.has(spdPinKey)) { const prev = pinnedCalcDocs.get(spdPinKey); pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine, mySpeedText, priority: !!prev.priority }); }
+        const spdPinKey = `spd_${spdConceptId}_${myModKey}_${r.baseSpe}_${r.tag}_${r.oppSpd}`;
+        if (pinnedCalcDocs.has(spdPinKey)) { const prev = pinnedCalcDocs.get(spdPinKey); pinnedCalcDocs.set(spdPinKey, { section: 'spd', concept: spdConceptTitle, species: spdSpecies, text: spdLine, mySpeedText: mySpeedHeading, priority: !!prev.priority }); }
         const isSpdPrio = !!pinnedCalcDocs.get(spdPinKey)?.priority;
         return `
         <div class="bg-surface-900 border border-slate-800 rounded-xl px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
-            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" data-pin-myspd="${escapeHtml(mySpeedText)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Click to include · Double-click for High Priority" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
-            <button type="button" data-prio-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" data-pin-myspd="${escapeHtml(mySpeedText)}" title="Toggle High Priority" class="text-xs leading-none mt-2 sm:mt-0 shrink-0 ${isSpdPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isSpdPrio ? '★' : '☆'}</button>
+            <input type="checkbox" data-pin-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" data-pin-myspd="${escapeHtml(mySpeedHeading)}" ${pinnedCalcDocs.has(spdPinKey) ? 'checked' : ''} title="Click to include · Double-click for High Priority" class="accent-amber-400 mt-2 sm:mt-0 shrink-0 cursor-pointer" />
+            <button type="button" data-prio-calc="${escapeHtml(spdPinKey)}" data-pin-sec="spd" data-pin-concept="${escapeHtml(spdConceptTitle)}" data-pin-species="${escapeHtml(spdSpecies)}" data-pin-line="${escapeHtml(spdLine)}" data-pin-myspd="${escapeHtml(mySpeedHeading)}" title="Toggle High Priority" class="text-xs leading-none mt-2 sm:mt-0 shrink-0 ${isSpdPrio ? 'text-amber-300' : 'text-slate-600 hover:text-amber-300'} transition">${isSpdPrio ? '★' : '☆'}</button>
             <div class="w-14 text-center shrink-0 bg-surface-800/80 border border-slate-700/80 rounded-lg py-1">
               <div class="text-base font-extrabold text-white leading-tight">${r.oppSpd}</div>
               <div class="text-[9px] text-cyan-300 font-semibold">Base ${r.baseSpe}</div>
