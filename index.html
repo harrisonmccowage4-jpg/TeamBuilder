@@ -1959,15 +1959,18 @@
       const fromItem = items.find(e => e.mySpeedText)?.mySpeedText;
       if (fromItem) return `Speed — ${fromItem}`;
       const c = concepts.find(x => {
-        const mon = MON_MAP.get(x.speciesId);
+        const mon = POKEMON_MAP[x.pokemonId];
         const lbl = `${x.title || mon?.name || 'Concept'}${mon ? ' (' + mon.name + ')' : ''}`;
         return lbl === conceptTitle || x.title === conceptTitle;
       });
       if (c) {
-        const mon = MON_MAP.get(c.speciesId);
-        if (mon) {
-          const sp = Number(c.spSpe ?? 0);
-          const nat = Number(c.speNat ?? (c.nature && /Timid|Jolly|Hasty|Naive/i.test(c.nature) ? 1.1 : c.nature && /Brave|Relaxed|Quiet|Sassy/i.test(c.nature) ? 0.9 : 1.0));
+        const mon = POKEMON_MAP[c.pokemonId];
+        if (mon && mon.stats) {
+          const sp = parseConceptSP(c.stats || '').spe || 0;
+          const st = c.stats || '';
+          const natStr = c.nature || '';
+          const nat = (/Timid|Jolly|Hasty|Naive/i.test(natStr) || /\d+\+\s*Spe/i.test(st)) ? 1.1
+            : (/Brave|Relaxed|Quiet|Sassy/i.test(natStr) || /\d+-\s*Spe/i.test(st)) ? 0.9 : 1.0;
           const spdVal = calcSpeed50(mon.stats.spe, sp, nat, false, { tw: false, scarf: false, minus1: false });
           return `Speed — ${spdVal} Spe (${sp}${nat === 1.1 ? '+' : nat === 0.9 ? '-' : ''} Spe SP)`;
         }
